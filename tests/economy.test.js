@@ -2,10 +2,11 @@
 import assert from 'node:assert/strict';
 import * as eco from '../js/economy.js';
 import { DAY_MS } from '../js/data/bank.js';
+import { STOCKS } from '../js/data/stocks.js';
 
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log('ok -', name); }
-const mk = (o = {}) => ({ money: 0, incomePerDay: 0, loan: null, termDeposit: null,
+const mk = (o = {}) => ({ money: 0, stocks: { holdings: {}, nextPayoutAt: 0 }, incomePerDay: 0, loan: null, termDeposit: null,
   flexDeposit: { balance: 0, nextPayoutAt: 0 }, ...o });
 
 test('ліміт кредиту = дохід×100', () => assert.equal(eco.maxLoan(1000), 100000));
@@ -73,6 +74,37 @@ test('обмін: 1 000 000 ₴ → 1 г золота, без грошей — �
 });
 test('обмін: дробова кількість відхиляється', () => {
   assert.equal(eco.buyMetal(mk({ money: 5000, metals: { silver: 0, gold: 0 } }), 'silver', 0.5).ok, false);
+});
+
+const C = { ...STOCKS[0], price: 10_000_000 }; // 0,01% = 1000 ₴
+STOCKS.push(C); C.id = 'test';
+test('акції: 36 компаній з унікальними id', () => {
+  assert.equal(STOCKS.length - 1, 36);
+  assert.equal(new Set(STOCKS.map((c) => c.id)).size, 37);
+});
+test('акції: купівля 1% за 100 000', () => {
+  const s = mk({ money: 100000 });
+  assert.ok(eco.buyStock(s, 'test', 100, 0).ok);
+  assert.equal(s.money, 0);
+  assert.equal(s.stocks.holdings.test, 100);
+});
+test('акції: понад 100% і без грошей — відмова', () => {
+  assert.equal(eco.buyStock(mk({ money: 1e12 }), 'test', 10001, 0).ok, false);
+  assert.equal(eco.buyStock(mk({ money: 999 }), 'test', 1, 0).ok, false);
+});
+test('акції: виплата за добу = 15%/90 від вартості пакета', () => {
+  const s = mk({ money: 600000 });
+  eco.buyStock(s, 'test', 600, 0);          // 6% = 600 000 ₴
+  s.money = 0;
+  eco.tickState(s, 2 * DAY_MS);
+  assert.equal(s.money, 2000);              // 600000*0.15/90 = 1000 за добу
+});
+test('акції: продаж з податком 20%', () => {
+  const s = mk({ money: 100000 });
+  eco.buyStock(s, 'test', 100, 0);
+  assert.ok(eco.sellStock(s, 'test', 100).ok);
+  assert.equal(s.money, 80000);
+  assert.equal(s.stocks.holdings.test, undefined);
 });
 
 console.log(`\nПройшло: ${passed}`);

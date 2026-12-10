@@ -3,6 +3,7 @@ import { formatMoney } from '../format.js';
 import { buyMetal } from '../economy.js';
 import { saveState } from '../state.js';
 import { METALS } from '../data/metals.js';
+import { renderStocks } from './stocks.js';
 import { sliderHTML, bindSlider } from './slider.js';
 
 let tab = 'metals';
@@ -28,7 +29,8 @@ export function renderInvest(el, state) {
       <button class="${tab === 'metals' ? 'active' : ''}" data-tab="metals">Дорогоцінні метали</button>
     </div>
     <div class="msg">${message}</div>
-    ${tab === 'metals' ? metalsPanel(state) : ''}`;
+    ${tab === 'metals' ? metalsPanel(state) : '<div id="stocks"></div>'}`;
+  if (tab === 'stocks') renderStocks(el.querySelector('#stocks'), state);
 
   el.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
     tab = b.dataset.tab; message = ''; renderInvest(el, state);

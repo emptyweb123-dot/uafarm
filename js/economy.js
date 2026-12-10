@@ -1,5 +1,6 @@
 // Лише розрахунки та дії над станом (банк). Без DOM і без localStorage.
 import { METALS } from './data/metals.js';
+import { STOCKS, STOCK_UNITS, STOCK_QUARTER_RATE, STOCK_QUARTER_DAYS, STOCK_SELL_TAX } from './data/stocks.js';
 import { DAY_MS, MONTH_DAYS, LOAN_MAX, LOAN_MULT, LOAN_RATE, LOAN_DAYS, TERM_RATE, FLEX_RATE } from './data/bank.js';
 
 export const maxLoan = (incomePerDay) => Math.min(LOAN_MAX, Math.max(0, incomePerDay) * LOAN_MULT);
@@ -67,6 +68,12 @@ export function tickState(state, now) {
     d.nextPayoutAt += DAY_MS;
     changed = true;
   }
+  const st = state.stocks;
+  while (stockHoldingsValue(state) > 0 && now >= st.nextPayoutAt) {
+    state.money += stockDailyPayout(state);
+    st.nextPayoutAt += DAY_MS;
+    changed = true;
+  }
   return changed;
 }
 
@@ -79,5 +86,46 @@ export function buyMetal(state, id, grams) {
   if (cost > state.money) return fail('Недостатньо коштів');
   state.money -= cost;
   state.metals[id] = (state.metals[id] || 0) + grams;
+  return OK;
+}
+
+// ---- Акції: 1 крок = 0,01% компанії; ціна кроку = price / 10000 ----
+export const findStock = (id) => STOCKS.find((c) => c.id === id);
+export const stockCost = (c, units) => (c.price / STOCK_UNITS) * units;
+export const stockSellGain = (c, units) => Math.floor(stockCost(c, units) * (1 - STOCK_SELL_TAX) + 1e-9);
+export const stockOwned = (state, id) => state.stocks.holdings[id] || 0;
+
+export function stockHoldingsValue(state) {
+  let sum = 0;
+  for (const id in state.stocks.holdings) sum += stockCost(findStock(id), state.stocks.holdings[id]);
+  return sum;
+}
+// Виплата за добу: 15% за квартал (90 діб) від вартості всіх пакетів.
+export const stockDailyPayout = (state) =>
+  Math.floor(stockHoldingsValue(state) * STOCK_QUARTER_RATE / STOCK_QUARTER_DAYS + 1e-9);
+
+export function buyStock(state, id, units, now) {
+  const c = findStock(id);
+  if (!c) return fail('Невідома компанія');
+  if (!validAmount(units)) return fail('Оберіть частку');
+  if (stockOwned(state, id) + units > STOCK_UNITS) return fail('Не більше 100% компанії');
+  const cost = stockCost(c, units);
+  if (cost > state.money) return fail('Недостатньо коштів');
+  if (stockHoldingsValue(state) === 0) state.stocks.nextPayoutAt = now + DAY_MS;
+  state.money -= cost;
+  state.stocks.holdings[id] = stockOwned(state, id) + units;
+  return OK;
+}
+
+// Продаж назад компанії за ціною пакета мінус податок 20%.
+export function sellStock(state, id, units) {
+  const c = findStock(id);
+  if (!c) return fail('Невідома компанія');
+  if (!validAmount(units)) return fail('Оберіть частку');
+  if (units > stockOwned(state, id)) return fail('У вас немає стільки акцій');
+  state.money += stockSellGain(c, units);
+  state.stocks.holdings[id] -= units;
+  if (state.stocks.holdings[id] === 0) delete state.stocks.holdings[id];
+  if (stockHoldingsValue(state) === 0) state.stocks.nextPayoutAt = 0;
   return OK;
 }
