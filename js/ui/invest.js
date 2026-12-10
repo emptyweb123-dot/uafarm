@@ -12,7 +12,7 @@ const grams = (n) => `${n.toLocaleString('uk-UA')} г`;
 function metalsPanel(state) {
   return METALS.map((m) => {
     const max = Math.floor(Math.max(0, state.money) / m.price);
-    return `<div class="bank-card"><h3>${m.icon} ${m.name}</h3>
+    return `<div class="bank-card"><h3><span class="metal-ico ${m.id}">${m.icon}</span> ${m.name}</h3>
       <p>1 г = <b>${formatMoney(m.price)}</b></p>
       <p>У вас: <b>${grams(state.metals[m.id] || 0)}</b></p>
       ${sliderHTML(m.id, max, grams)}

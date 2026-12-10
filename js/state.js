@@ -4,7 +4,7 @@ export const SAVE_VERSION = 1;
 
 export function newState() {
   return {
-    version: SAVE_VERSION, name: 'Гравець', money: 0, incomePerDay: 0,
+    version: SAVE_VERSION, name: 'Гравець', money: 100000, incomePerDay: 0,
     loan: null,          // { amount, repay, dueAt }
     termDeposit: null,   // { amount, payout, unlockAt }
     flexDeposit: { balance: 0, nextPayoutAt: 0 },

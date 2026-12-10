@@ -9,7 +9,7 @@
 - css/base.css — reset, змінні, шрифти
 - css/ui.css — екрани, картки, кнопки
 - js/main.js — запуск, зв'язування модулів
-- js/state.js — newState() {name, money, incomePerDay, loan, termDeposit, flexDeposit, metals{silver,gold}}, loadState(), saveState(); SAVE_KEY, SAVE_VERSION
+- js/state.js — newState() {name, money (старт 100 000), incomePerDay, loan, termDeposit, flexDeposit, metals{silver,gold}}, loadState(), saveState(); SAVE_KEY, SAVE_VERSION
 - js/format.js — formatMoney() («1 234 ₴»), formatDuration()
 - js/data/bank.js — константи банку та часу (DAY_MS, ставки, ліміти)
 - js/data/metals.js — METALS: срібло 1000 ₴/г, золото 1 000 000 ₴/г (курс постійний)
