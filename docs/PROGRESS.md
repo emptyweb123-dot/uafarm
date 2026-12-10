@@ -10,3 +10,4 @@
 ## Журнал
 - 2026-12-10 — створено каркас: index.html, css/, js/, tests/, CLAUDE.md, PROGRESS.md.
 - 2026-12-10 — головний екран: верхня панель з грошима (₴), нижнє меню з 5 кнопок.
+- 2026-12-10 — увімкнено GitHub Pages (гілка claude/beautiful-faraday-8mwaak, корінь).
