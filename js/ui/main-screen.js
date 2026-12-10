@@ -8,7 +8,7 @@ const MENU = [
   { icon: '🏠', label: 'Головна', title: 'Головна', screen: renderHome },
   { icon: '🏘️', label: 'Нерухомість', title: 'Купити нерухомість', screen: renderRealty },
   { icon: '🏦', label: 'Банк', title: 'Банк', screen: renderBank },
-  { icon: '▫️', label: 'Меню 4', title: 'Меню 4', screen: null },
+  { icon: '📈', label: 'Інвестиції', title: 'Інвестиції', screen: null },
   { icon: '🛒', label: 'Магазин', title: 'Магазин', screen: null },
 ];
 

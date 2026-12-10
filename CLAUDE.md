@@ -11,7 +11,7 @@
 - js/main.js — запуск, зв'язування модулів
 - js/state.js — newState() {name, money, incomePerDay}, loadState(), saveState(); SAVE_KEY, SAVE_VERSION
 - js/format.js — formatMoney() («1 234 ₴»)
-- js/ui/main-screen.js — renderMainScreen(): шапка + ⚙, нижнє меню (MENU: Головна, Нерухомість, Банк, 4, Магазин), перемикання екранів, заголовок екрана в рамці (title)
+- js/ui/main-screen.js — renderMainScreen(): шапка + ⚙, нижнє меню (MENU: Головна, Нерухомість, Банк, Інвестиції, Магазин), перемикання екранів, заголовок екрана в рамці (title)
 - js/ui/home.js — renderHome(): карта гравця (аватар, ім'я, баланс, дохід за добу)
 - js/ui/bank.js — renderBank(): табличка з балансом гравця
 - js/ui/realty.js — renderRealty(): екран «Купити нерухомість» (заготовка)
