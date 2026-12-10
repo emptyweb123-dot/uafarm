@@ -9,15 +9,16 @@
 - css/base.css — reset, змінні, шрифти
 - css/ui.css — екрани, картки, кнопки
 - js/main.js — запуск, зв'язування модулів
-- js/state.js — newState() {name, money, incomePerDay}, loadState(), saveState(); SAVE_KEY, SAVE_VERSION
-- js/format.js — formatMoney() («1 234 ₴»)
-- js/ui/main-screen.js — renderMainScreen(): шапка + ⚙, нижнє меню (MENU: Головна, Нерухомість, Банк, Інвестиції, Магазин), перемикання екранів, заголовок екрана в рамці (title)
+- js/state.js — newState() {name, money, incomePerDay, loan, termDeposit, flexDeposit}, loadState(), saveState(); SAVE_KEY, SAVE_VERSION
+- js/format.js — formatMoney() («1 234 ₴»), formatDuration()
+- js/data/bank.js — константи банку та часу (DAY_MS, ставки, ліміти)
+- js/ui/main-screen.js — renderMainScreen(): шапка + ⚙, нижнє меню (MENU: Головна, Нерухомість, Банк, Інвестиції, Магазин), refreshScreen(), перемикання екранів, заголовок екрана в рамці (title)
 - js/ui/home.js — renderHome(): карта гравця (аватар, ім'я, баланс, дохід за добу)
-- js/ui/bank.js — renderBank(): табличка з балансом гравця
+- js/ui/bank.js — renderBank(): баланс + вкладки Кредит/Депозит, форми
 - js/ui/realty.js — renderRealty(): екран «Купити нерухомість» (заготовка)
-- js/economy.js — розрахунки (ціни, рента, частки, покращення), без DOM
+- js/economy.js — maxLoan(), takeLoan(), openTermDeposit(), addFlexDeposit(), withdrawFlexDeposit(), tickState(state, now) (нарахування/списання за часом)
 - js/city-gen.js — генерація міста, районів, об'єктів
-- js/data/*.js — константи (типи об'єктів, райони, назви, боти)
+- js/data/*.js — константи (bank.js є; потім типи об'єктів, райони, назви, боти)
 - js/ui/*.js — екрани й картки, один файл на екран
 - tests/economy.test.js — швидкі перевірки економіки (`node tests/economy.test.js`)
 - docs/PROGRESS.md — «Зараз у роботі», «Наступні кроки», журнал
@@ -35,7 +36,8 @@
 ## Угоди
 - Код: ES-модулі, `const`/`let`, англійські імена в коді, тексти UI — українською.
 - Файл ≤ ~250 рядків, одна задача на файл.
-- Гроші: гривні, формат «1 234 ₴» через formatMoney() (js/format.js).
+- Час: 1 ігрова доба = 60 хв реального часу (DAY_MS), «місяць» = 30 діб. Час зберігається як timestamp (Date.now()), тому нарахування працюють і поки гру закрито.
+- Гроші: цілі гривні (відсотки округлюються вниз), гривні, формат «1 234 ₴» через formatMoney() (js/format.js).
 - localStorage ключ: `uafarm_save` (js/state.js). Структура збереження має поле `version`.
 - Змінюєш структуру збереження — пиши **міграцію**, не скидай прогрес гравців.
 

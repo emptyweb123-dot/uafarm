@@ -1,1 +1,70 @@
-// Лише розрахунки (ціни, рента, частки, покращення). Без DOM і без localStorage.
+// Лише розрахунки та дії над станом (банк). Без DOM і без localStorage.
+import { DAY_MS, MONTH_DAYS, LOAN_MAX, LOAN_MULT, LOAN_RATE, LOAN_DAYS, TERM_RATE, FLEX_RATE } from './data/bank.js';
+
+export const maxLoan = (incomePerDay) => Math.min(LOAN_MAX, Math.max(0, incomePerDay) * LOAN_MULT);
+export const loanRepayAmount = (amount) => Math.round(amount * (1 + LOAN_RATE));
+export const termPayout = (amount) => Math.floor(amount * (1 + TERM_RATE) + 1e-9);
+export const flexDailyInterest = (balance) => Math.floor(balance * FLEX_RATE + 1e-9);
+
+const validAmount = (n) => Number.isInteger(n) && n > 0;
+const fail = (error) => ({ ok: false, error });
+const OK = { ok: true };
+
+export function takeLoan(state, amount, now) {
+  if (state.loan) return fail('Спершу поверніть поточний кредит');
+  if (!validAmount(amount)) return fail('Введіть суму');
+  if (amount > maxLoan(state.incomePerDay)) return fail('Сума перевищує доступний ліміт');
+  state.money += amount;
+  state.loan = { amount, repay: loanRepayAmount(amount), dueAt: now + LOAN_DAYS * DAY_MS };
+  return OK;
+}
+
+export function openTermDeposit(state, amount, now) {
+  if (state.termDeposit) return fail('Депозит на місяць уже відкрито');
+  if (!validAmount(amount)) return fail('Введіть суму');
+  if (amount > state.money) return fail('Недостатньо коштів');
+  state.money -= amount;
+  state.termDeposit = { amount, payout: termPayout(amount), unlockAt: now + MONTH_DAYS * DAY_MS };
+  return OK;
+}
+
+export function addFlexDeposit(state, amount, now) {
+  if (!validAmount(amount)) return fail('Введіть суму');
+  if (amount > state.money) return fail('Недостатньо коштів');
+  const d = state.flexDeposit;
+  if (d.balance <= 0) d.nextPayoutAt = now + DAY_MS;
+  state.money -= amount;
+  d.balance += amount;
+  return OK;
+}
+
+export function withdrawFlexDeposit(state) {
+  const d = state.flexDeposit;
+  if (d.balance <= 0) return fail('Депозит порожній');
+  state.money += d.balance;
+  d.balance = 0;
+  d.nextPayoutAt = 0;
+  return OK;
+}
+
+// Нараховує все, що настало до моменту now (працює і після довгої відсутності). true = стан змінився.
+export function tickState(state, now) {
+  let changed = false;
+  if (state.loan && now >= state.loan.dueAt) {
+    state.money -= state.loan.repay;   // баланс може піти в мінус (овердрафт)
+    state.loan = null;
+    changed = true;
+  }
+  if (state.termDeposit && now >= state.termDeposit.unlockAt) {
+    state.money += state.termDeposit.payout;
+    state.termDeposit = null;
+    changed = true;
+  }
+  const d = state.flexDeposit;
+  while (d.balance > 0 && now >= d.nextPayoutAt) {
+    state.money += flexDailyInterest(d.balance);
+    d.nextPayoutAt += DAY_MS;
+    changed = true;
+  }
+  return changed;
+}

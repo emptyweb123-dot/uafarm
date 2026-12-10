@@ -1,11 +1,61 @@
 // Запуск: node tests/economy.test.js (без бібліотек).
 import assert from 'node:assert/strict';
-// import * as eco from '../js/economy.js';
+import * as eco from '../js/economy.js';
+import { DAY_MS } from '../js/data/bank.js';
 
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log('ok -', name); }
+const mk = (o = {}) => ({ money: 0, incomePerDay: 0, loan: null, termDeposit: null,
+  flexDeposit: { balance: 0, nextPayoutAt: 0 }, ...o });
 
-// Тести додаються разом з функціями в js/economy.js.
-test('harness працює', () => assert.equal(1 + 1, 2));
+test('ліміт кредиту = дохід×100', () => assert.equal(eco.maxLoan(1000), 100000));
+test('ліміт кредиту ≤ 1 млрд', () => assert.equal(eco.maxLoan(1e9), 1e9));
+test('повернення кредиту +35%', () => assert.equal(eco.loanRepayAmount(100000), 135000));
+test('кредит: видача і другий кредит заборонено', () => {
+  const s = mk({ incomePerDay: 1000 });
+  assert.ok(eco.takeLoan(s, 100000, 0).ok);
+  assert.equal(s.money, 100000);
+  assert.equal(eco.takeLoan(s, 1, 0).ok, false);
+});
+test('кредит понад ліміт відхиляється', () => {
+  assert.equal(eco.takeLoan(mk({ incomePerDay: 1000 }), 100001, 0).ok, false);
+});
+test('кредит списується через 30 діб, баланс може піти в мінус', () => {
+  const s = mk({ incomePerDay: 1000 });
+  eco.takeLoan(s, 100000, 0);
+  s.money = 0;
+  assert.equal(eco.tickState(s, 30 * DAY_MS - 1), false);
+  assert.ok(eco.tickState(s, 30 * DAY_MS));
+  assert.equal(s.money, -135000);
+  assert.equal(s.loan, null);
+});
+test('депозит на місяць: 1000 → 1200 через 30 діб', () => {
+  const s = mk({ money: 1000 });
+  assert.ok(eco.openTermDeposit(s, 1000, 0).ok);
+  assert.equal(s.money, 0);
+  eco.tickState(s, 30 * DAY_MS);
+  assert.equal(s.money, 1200);
+});
+test('депозит з добовою виплатою: 1000 → +5 на добу', () => {
+  const s = mk({ money: 1000 });
+  eco.addFlexDeposit(s, 1000, 0);
+  eco.tickState(s, 3 * DAY_MS);
+  assert.equal(s.money, 15);
+});
+test('забрати депозит з добовою виплатою', () => {
+  const s = mk({ money: 1000 });
+  eco.addFlexDeposit(s, 1000, 0);
+  eco.withdrawFlexDeposit(s);
+  assert.equal(s.money, 1000);
+  assert.equal(s.flexDeposit.balance, 0);
+});
+test('обидва види депозиту одночасно', () => {
+  const s = mk({ money: 2000 });
+  assert.ok(eco.openTermDeposit(s, 1000, 0).ok);
+  assert.ok(eco.addFlexDeposit(s, 1000, 0).ok);
+});
+test('не можна покласти більше, ніж є', () => {
+  assert.equal(eco.openTermDeposit(mk({ money: 5 }), 10, 0).ok, false);
+});
 
 console.log(`\nПройшло: ${passed}`);
