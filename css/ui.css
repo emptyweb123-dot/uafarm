@@ -1,1 +1,8 @@
 /* Стилі інтерфейсу: екрани, картки, кнопки */
+#app { display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; }
+.topbar { padding: 14px 16px; background: var(--panel); text-align: center; }
+.money { font-size: 24px; font-weight: 700; color: var(--accent); }
+.content { flex: 1; overflow-y: auto; padding: 16px; }
+.menu { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--panel); }
+.menu button { padding: 14px 2px; border: 0; background: none; color: var(--text); font-size: 12px; cursor: pointer; }
+.menu button:active { background: rgba(255, 255, 255, .1); }

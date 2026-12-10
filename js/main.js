@@ -1,4 +1,5 @@
 // Запуск гри та зв'язування модулів.
-import { SAVE_KEY } from './state.js';
+import { loadState } from './state.js';
+import { renderMainScreen } from './ui/main-screen.js';
 
-document.getElementById('app').textContent = 'Правитель України';
+renderMainScreen(document.getElementById('app'), loadState());

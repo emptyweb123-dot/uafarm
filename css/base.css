@@ -1,1 +1,5 @@
 /* Базові стилі: reset, змінні, шрифти */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --bg: #14181f; --panel: #1f2530; --text: #f1f3f6; --accent: #f5c542; }
+html, body, #app { height: 100%; }
+body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }

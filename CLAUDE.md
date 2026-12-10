@@ -9,7 +9,9 @@
 - css/base.css — reset, змінні, шрифти
 - css/ui.css — екрани, картки, кнопки
 - js/main.js — запуск, зв'язування модулів
-- js/state.js — стан гравця, save/load (SAVE_KEY)
+- js/state.js — newState(), loadState(), saveState(); SAVE_KEY, SAVE_VERSION
+- js/format.js — formatMoney() («1 234 ₴»)
+- js/ui/main-screen.js — renderMainScreen(), updateMoney(); верх: гроші, низ: 5 кнопок меню (MENU)
 - js/economy.js — розрахунки (ціни, рента, частки, покращення), без DOM
 - js/city-gen.js — генерація міста, районів, об'єктів
 - js/data/*.js — константи (типи об'єктів, райони, назви, боти)
@@ -30,7 +32,7 @@
 ## Угоди
 - Код: ES-модулі, `const`/`let`, англійські імена в коді, тексти UI — українською.
 - Файл ≤ ~250 рядків, одна задача на файл.
-- Гроші: формат визначити при першій потребі та записати тут.
+- Гроші: гривні, формат «1 234 ₴» через formatMoney() (js/format.js).
 - localStorage ключ: `uafarm_save` (js/state.js). Структура збереження має поле `version`.
 - Змінюєш структуру збереження — пиши **міграцію**, не скидай прогрес гравців.
 
