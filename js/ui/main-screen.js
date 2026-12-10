@@ -1,14 +1,15 @@
 // Оболонка гри: шапка (назва + налаштування), область екрана, нижнє меню з 5 кнопок.
 import { renderHome } from './home.js';
 import { renderRealty } from './realty.js';
+import { renderBank } from './bank.js';
 
-// screen — функція екрана; null = ще не зроблено. Назви кнопок 3–4 тимчасові.
+// title — напис у рамці зверху екрана; screen — функція екрана (null = ще не зроблено). Кнопка 4 тимчасова.
 const MENU = [
-  { icon: '🏠', label: 'Головна', screen: renderHome },
-  { icon: '🏘️', label: 'Нерухомість', screen: renderRealty },
-  { icon: '▫️', label: 'Меню 3', screen: null },
-  { icon: '▫️', label: 'Меню 4', screen: null },
-  { icon: '🛒', label: 'Магазин', screen: null },
+  { icon: '🏠', label: 'Головна', title: 'Головна', screen: renderHome },
+  { icon: '🏘️', label: 'Нерухомість', title: 'Купити нерухомість', screen: renderRealty },
+  { icon: '🏦', label: 'Банк', title: 'Банк', screen: renderBank },
+  { icon: '▫️', label: 'Меню 4', title: 'Меню 4', screen: null },
+  { icon: '🛒', label: 'Магазин', title: 'Магазин', screen: null },
 ];
 
 export function renderMainScreen(root, state) {
@@ -25,8 +26,8 @@ export function renderMainScreen(root, state) {
 
   function open(i) {
     buttons.forEach((b, j) => b.classList.toggle('active', i === j));
-    content.innerHTML = '';
-    if (MENU[i].screen) MENU[i].screen(content, state);
+    content.innerHTML = `<h2 class="screen-title">${MENU[i].title}</h2><div class="screen-body"></div>`;
+    if (MENU[i].screen) MENU[i].screen(content.querySelector('.screen-body'), state);
   }
   buttons.forEach((b, i) => b.addEventListener('click', () => open(i)));
   open(0);
