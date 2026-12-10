@@ -3,13 +3,14 @@ import { formatMoney, formatDuration } from '../format.js';
 import { maxLoan, loanRepayAmount, termPayout, takeLoan, openTermDeposit,
   addFlexDeposit, withdrawFlexDeposit, flexDailyInterest } from '../economy.js';
 import { saveState } from '../state.js';
+import { sliderHTML, bindSlider } from './slider.js';
 import { LOAN_RATE, LOAN_DAYS, TERM_RATE, FLEX_RATE } from '../data/bank.js';
 
 let tab = 'loan';
 let message = '';
 
 const pct = (r) => `${+(r * 100).toFixed(2)}%`;
-const amountForm = (id, btn) => `<div class="form-row"><input id="${id}" type="number" inputmode="numeric" min="1" placeholder="Сума, ₴"><button class="btn" data-act="${id}">${btn}</button></div>`;
+const amountForm = (id, btn, max) => `${sliderHTML(id, max, formatMoney)}<button class="btn btn-wide" data-act="${id}">${btn}</button>`;
 
 function loanPanel(state, now) {
   const L = state.loan;
@@ -20,20 +21,20 @@ function loanPanel(state, now) {
   return `<div class="bank-card"><h3>Кредит</h3>
     <p>Доступно: <b>${formatMoney(max)}</b></p>
     <p class="hint">Ставка ${pct(LOAN_RATE)} від суми, термін ${LOAN_DAYS} діб. Списується автоматично, баланс може піти в мінус.</p>
-    ${amountForm('loan', 'Взяти кредит')}</div>`;
+    ${amountForm('loan', 'Взяти кредит', max)}</div>`;
 }
 
 function depositPanel(state, now) {
   const T = state.termDeposit, F = state.flexDeposit;
   const term = T
     ? `<p>Внесено: <b>${formatMoney(T.amount)}</b></p><p>Повернення: <b>${formatMoney(T.payout)}</b> через ${formatDuration(T.unlockAt - now)}</p>`
-    : `<p class="hint">+${pct(TERM_RATE)} через місяць. Достроково забрати не можна.</p>${amountForm('term', 'Покласти')}`;
+    : `<p class="hint">+${pct(TERM_RATE)} через місяць. Достроково забрати не можна.</p>${amountForm('term', 'Покласти', Math.max(0, state.money))}`;
   const flexInfo = F.balance > 0
     ? `<p>На депозиті: <b>${formatMoney(F.balance)}</b></p><p>Наступна виплата ${formatMoney(flexDailyInterest(F.balance))} через ${formatDuration(F.nextPayoutAt - now)}</p>` : '';
   return `<div class="bank-card"><h3>Депозит на місяць</h3>${term}</div>
     <div class="bank-card"><h3>Депозит з добовою виплатою</h3>
     <p class="hint">${pct(FLEX_RATE)} на добу на баланс. Забрати гроші можна будь-коли.</p>${flexInfo}
-    ${amountForm('flex', 'Покласти')}
+    ${amountForm('flex', 'Покласти', Math.max(0, state.money))}
     ${F.balance > 0 ? '<button class="btn btn-alt" data-act="withdraw">Забрати все</button>' : ''}</div>`;
 }
 
@@ -51,7 +52,10 @@ export function renderBank(el, state) {
   el.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
     tab = b.dataset.tab; message = ''; renderBank(el, state);
   }));
-  const val = (id) => Number(el.querySelector('#' + id)?.value);
+  const maxes = { loan: maxLoan(state.incomePerDay), term: Math.max(0, state.money), flex: Math.max(0, state.money) };
+  const getters = {};
+  for (const id in maxes) if (el.querySelector('#' + id)) getters[id] = bindSlider(el, id, maxes[id], formatMoney);
+  const val = (id) => getters[id] ? getters[id]() : 0;
   const run = (fn) => { const r = fn(); message = r.ok ? '' : r.error; if (r.ok) saveState(state); renderBank(el, state); };
   el.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
     const a = b.dataset.act, t = Date.now();

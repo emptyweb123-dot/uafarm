@@ -2,13 +2,14 @@
 import { renderHome } from './home.js';
 import { renderRealty } from './realty.js';
 import { renderBank } from './bank.js';
+import { renderInvest } from './invest.js';
 
 // title — напис у рамці зверху екрана; screen — функція екрана (null = ще не зроблено). Кнопка 4 тимчасова.
 const MENU = [
   { icon: '🏠', label: 'Головна', title: 'Головна', screen: renderHome },
   { icon: '🏘️', label: 'Нерухомість', title: 'Купити нерухомість', screen: renderRealty },
   { icon: '🏦', label: 'Банк', title: 'Банк', screen: renderBank },
-  { icon: '📈', label: 'Інвестиції', title: 'Інвестиції', screen: null },
+  { icon: '📈', label: 'Інвестиції', title: 'Інвестиції', screen: renderInvest },
   { icon: '🛒', label: 'Магазин', title: 'Магазин', screen: null },
 ];
 

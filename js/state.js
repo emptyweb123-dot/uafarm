@@ -8,6 +8,7 @@ export function newState() {
     loan: null,          // { amount, repay, dueAt }
     termDeposit: null,   // { amount, payout, unlockAt }
     flexDeposit: { balance: 0, nextPayoutAt: 0 },
+    metals: { silver: 0, gold: 0 },   // грами
   };
 }
 

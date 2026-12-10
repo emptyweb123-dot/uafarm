@@ -58,4 +58,21 @@ test('не можна покласти більше, ніж є', () => {
   assert.equal(eco.openTermDeposit(mk({ money: 5 }), 10, 0).ok, false);
 });
 
+test('обмін: 1000 ₴ → 1 г срібла', () => {
+  const s = mk({ money: 5000, metals: { silver: 0, gold: 0 } });
+  assert.ok(eco.buyMetal(s, 'silver', 3).ok);
+  assert.equal(s.money, 2000);
+  assert.equal(s.metals.silver, 3);
+});
+test('обмін: 1 000 000 ₴ → 1 г золота, без грошей — відмова', () => {
+  const s = mk({ money: 999999, metals: { silver: 0, gold: 0 } });
+  assert.equal(eco.buyMetal(s, 'gold', 1).ok, false);
+  s.money = 1000000;
+  assert.ok(eco.buyMetal(s, 'gold', 1).ok);
+  assert.equal(s.money, 0);
+});
+test('обмін: дробова кількість відхиляється', () => {
+  assert.equal(eco.buyMetal(mk({ money: 5000, metals: { silver: 0, gold: 0 } }), 'silver', 0.5).ok, false);
+});
+
 console.log(`\nПройшло: ${passed}`);

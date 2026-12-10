@@ -9,16 +9,19 @@
 - css/base.css — reset, змінні, шрифти
 - css/ui.css — екрани, картки, кнопки
 - js/main.js — запуск, зв'язування модулів
-- js/state.js — newState() {name, money, incomePerDay, loan, termDeposit, flexDeposit}, loadState(), saveState(); SAVE_KEY, SAVE_VERSION
+- js/state.js — newState() {name, money, incomePerDay, loan, termDeposit, flexDeposit, metals{silver,gold}}, loadState(), saveState(); SAVE_KEY, SAVE_VERSION
 - js/format.js — formatMoney() («1 234 ₴»), formatDuration()
 - js/data/bank.js — константи банку та часу (DAY_MS, ставки, ліміти)
+- js/data/metals.js — METALS: срібло 1000 ₴/г, золото 1 000 000 ₴/г (курс постійний)
 - js/ui/main-screen.js — renderMainScreen(): шапка + ⚙, нижнє меню (MENU: Головна, Нерухомість, Банк, Інвестиції, Магазин), refreshScreen(), перемикання екранів, заголовок екрана в рамці (title)
 - js/ui/home.js — renderHome(): карта гравця (аватар, ім'я, баланс, дохід за добу)
 - js/ui/bank.js — renderBank(): баланс + вкладки Кредит/Депозит, форми
+- js/ui/slider.js — sliderHTML(), bindSlider(): ползунок суми/кількості
+- js/ui/invest.js — renderInvest(): вкладки Акції (порожня), Дорогоцінні метали (обмінник)
 - js/ui/realty.js — renderRealty(): екран «Купити нерухомість» (заготовка)
-- js/economy.js — maxLoan(), takeLoan(), openTermDeposit(), addFlexDeposit(), withdrawFlexDeposit(), tickState(state, now) (нарахування/списання за часом)
+- js/economy.js — maxLoan(), takeLoan(), openTermDeposit(), addFlexDeposit(), withdrawFlexDeposit(), buyMetal(), tickState(state, now) (нарахування/списання за часом)
 - js/city-gen.js — генерація міста, районів, об'єктів
-- js/data/*.js — константи (bank.js є; потім типи об'єктів, райони, назви, боти)
+- js/data/*.js — константи (bank.js, metals.js є; потім типи об'єктів, райони, назви, боти)
 - js/ui/*.js — екрани й картки, один файл на екран
 - tests/economy.test.js — швидкі перевірки економіки (`node tests/economy.test.js`)
 - docs/PROGRESS.md — «Зараз у роботі», «Наступні кроки», журнал

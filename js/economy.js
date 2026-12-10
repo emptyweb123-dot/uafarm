@@ -1,4 +1,5 @@
 // Лише розрахунки та дії над станом (банк). Без DOM і без localStorage.
+import { METALS } from './data/metals.js';
 import { DAY_MS, MONTH_DAYS, LOAN_MAX, LOAN_MULT, LOAN_RATE, LOAN_DAYS, TERM_RATE, FLEX_RATE } from './data/bank.js';
 
 export const maxLoan = (incomePerDay) => Math.min(LOAN_MAX, Math.max(0, incomePerDay) * LOAN_MULT);
@@ -67,4 +68,16 @@ export function tickState(state, now) {
     changed = true;
   }
   return changed;
+}
+
+// Обмін гривень на метал (лише в один бік, цілі грами).
+export function buyMetal(state, id, grams) {
+  const m = METALS.find((x) => x.id === id);
+  if (!m) return fail('Невідомий метал');
+  if (!validAmount(grams)) return fail('Оберіть кількість');
+  const cost = m.price * grams;
+  if (cost > state.money) return fail('Недостатньо коштів');
+  state.money -= cost;
+  state.metals[id] = (state.metals[id] || 0) + grams;
+  return OK;
 }
