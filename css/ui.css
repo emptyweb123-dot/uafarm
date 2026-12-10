@@ -1,8 +1,34 @@
 /* Стилі інтерфейсу: екрани, картки, кнопки */
 #app { display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; }
-.topbar { padding: 14px 16px; background: var(--panel); text-align: center; }
-.money { font-size: 24px; font-weight: 700; color: var(--accent); }
-.content { flex: 1; overflow-y: auto; padding: 16px; }
-.menu { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--panel); }
-.menu button { padding: 14px 2px; border: 0; background: none; color: var(--text); font-size: 12px; cursor: pointer; }
-.menu button:active { background: rgba(255, 255, 255, .1); }
+
+.topbar { display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.title { font-size: 16px; font-weight: 700; letter-spacing: .3px;
+  background: linear-gradient(90deg, #4f8cff, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.settings-btn { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--panel); font-size: 17px; cursor: pointer; }
+.settings-btn:active { background: var(--panel2); }
+
+.content { flex: 1; overflow-y: auto; padding: 12px; }
+
+.player-card { display: flex; gap: 12px; align-items: center; padding: 12px;
+  background: linear-gradient(135deg, var(--panel2), var(--panel)); border: 1px solid var(--line);
+  border-radius: 16px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.avatar { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 28px; font-weight: 800; color: #111; background: linear-gradient(135deg, var(--accent), #ff9f43);
+  box-shadow: 0 0 0 3px rgba(245,197,66,.25); }
+.player-info { flex: 1; min-width: 0; }
+.player-name { font-size: 17px; font-weight: 700; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stat { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px;
+  padding: 3px 0; border-top: 1px solid var(--line); }
+.stat span { color: var(--muted); }
+.stat b { color: var(--accent); font-size: 15px; }
+.stat:last-child b { color: #4ade80; }
+
+.menu { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--panel);
+  border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.menu button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px;
+  border: 0; background: none; color: var(--muted); font-size: 11px; cursor: pointer; }
+.menu button .ico { font-size: 20px; }
+.menu button:last-child { color: var(--accent); font-weight: 700; }
+.menu button:active { background: var(--panel2); }

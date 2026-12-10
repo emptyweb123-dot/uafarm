@@ -9,9 +9,9 @@
 - css/base.css — reset, змінні, шрифти
 - css/ui.css — екрани, картки, кнопки
 - js/main.js — запуск, зв'язування модулів
-- js/state.js — newState(), loadState(), saveState(); SAVE_KEY, SAVE_VERSION
+- js/state.js — newState() {name, money, incomePerDay}, loadState(), saveState(); SAVE_KEY, SAVE_VERSION
 - js/format.js — formatMoney() («1 234 ₴»)
-- js/ui/main-screen.js — renderMainScreen(), updateMoney(); верх: гроші, низ: 5 кнопок меню (MENU)
+- js/ui/main-screen.js — renderMainScreen(), updateStats(); шапка + ⚙, карта гравця (аватар, ім'я, баланс, дохід за добу), меню з 5 кнопок (остання — Магазин)
 - js/economy.js — розрахунки (ціни, рента, частки, покращення), без DOM
 - js/city-gen.js — генерація міста, районів, об'єктів
 - js/data/*.js — константи (типи об'єктів, райони, назви, боти)

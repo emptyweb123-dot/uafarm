@@ -3,7 +3,7 @@ export const SAVE_KEY = 'uafarm_save';
 export const SAVE_VERSION = 1;
 
 export function newState() {
-  return { version: SAVE_VERSION, money: 0 };
+  return { version: SAVE_VERSION, name: 'Гравець', money: 0, incomePerDay: 0 };
 }
 
 export function loadState() {

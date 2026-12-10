@@ -1,5 +1,9 @@
 /* Базові стилі: reset, змінні, шрифти */
-* { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --bg: #14181f; --panel: #1f2530; --text: #f1f3f6; --accent: #f5c542; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #0f141b; --panel: #1a212c; --panel2: #232c3a; --text: #f1f3f6;
+  --muted: #8d98a8; --accent: #f5c542; --blue: #3b82f6; --line: rgba(255,255,255,.08);
+}
 html, body, #app { height: 100%; }
-body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+body { background: radial-gradient(circle at 50% -10%, #1d2a44, var(--bg) 60%); color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
