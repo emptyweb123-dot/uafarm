@@ -11,7 +11,9 @@
 - js/main.js — запуск, зв'язування модулів
 - js/state.js — newState() {name, money, incomePerDay}, loadState(), saveState(); SAVE_KEY, SAVE_VERSION
 - js/format.js — formatMoney() («1 234 ₴»)
-- js/ui/main-screen.js — renderMainScreen(), updateStats(); шапка + ⚙, карта гравця (аватар, ім'я, баланс, дохід за добу), меню з 5 кнопок (остання — Магазин)
+- js/ui/main-screen.js — renderMainScreen(): шапка + ⚙, нижнє меню (MENU: Головна, Нерухомість, 3, 4, Магазин), перемикання екранів
+- js/ui/home.js — renderHome(): карта гравця (аватар, ім'я, баланс, дохід за добу)
+- js/ui/realty.js — renderRealty(): екран «Купити нерухомість» (заготовка)
 - js/economy.js — розрахунки (ціни, рента, частки, покращення), без DOM
 - js/city-gen.js — генерація міста, районів, об'єктів
 - js/data/*.js — константи (типи об'єктів, райони, назви, боти)
