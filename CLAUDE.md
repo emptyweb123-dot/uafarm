@@ -12,13 +12,13 @@
 - js/state.js — newState() {name, money (старт 100 000), incomePerDay, loan, termDeposit, flexDeposit, metals{silver,gold}, stocks{holdings,nextPayoutAt}}, loadState(), saveState(); SAVE_KEY, SAVE_VERSION
 - js/format.js — formatMoney() («1 234 ₴»), formatDuration()
 - js/data/bank.js — константи банку та часу (DAY_MS, ставки, ліміти)
-- js/data/stocks.js — STOCKS (36 компаній: назва, іконка, колір, ціна 100%, опис), ставки/податок
+- js/data/stocks.js — STOCKS (36 компаній; 0,01% ≥ 50 000 ₴), ставки/податок
 - js/data/metals.js — METALS: срібло 1000 ₴/г, золото 1 000 000 ₴/г (курс постійний)
 - js/ui/main-screen.js — renderMainScreen(): шапка + ⚙, нижнє меню (MENU: Головна, Нерухомість, Банк, Інвестиції, Магазин), refreshScreen(), перемикання екранів, заголовок екрана в рамці (title)
 - js/ui/home.js — renderHome(): карта гравця (аватар, ім'я, баланс, дохід за добу)
 - js/ui/bank.js — renderBank(): баланс + вкладки Кредит/Депозит, форми
 - js/ui/slider.js — sliderHTML(), bindSlider(): ползунок суми/кількості
-- js/ui/invest.js — renderInvest(): вкладки Акції (порожня), Дорогоцінні метали (обмінник)
+- js/ui/invest.js — renderInvest(): вкладки Акції, Дорогоцінні метали (обмінник)
 - js/ui/stocks.js — renderStocks(): сітка карток 36 акцій, сторінка акції (купити/продати, таблиця власників)
 - js/ui/realty.js — renderRealty(): екран «Купити нерухомість» (заготовка)
 - js/economy.js — maxLoan(), takeLoan(), openTermDeposit(), addFlexDeposit(), withdrawFlexDeposit(), buyMetal(), buyStock(), sellStock(), stockDailyPayout(), tickState(state, now) (нарахування/списання за часом)

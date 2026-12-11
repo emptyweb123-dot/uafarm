@@ -68,14 +68,14 @@
 .metal-ico.silver { filter: grayscale(1) brightness(1.5); }
 
 /* Акції */
-.stock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.stock-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border: 0;
+.stock-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.stock-card { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; border: 0;
   border-radius: 14px; color: #fff; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,.5); box-shadow: 0 4px 12px rgba(0,0,0,.35); }
 .stock-card:active { transform: scale(.97); }
 .stock-img { width: 52px; height: 52px; display: grid; place-items: center; font-size: 30px; border-radius: 50%;
   background: rgba(255,255,255,.25); }
 .stock-img.big { width: 96px; height: 96px; font-size: 54px; }
-.stock-name { font-size: 13px; font-weight: 700; text-align: center; }
+.stock-name { flex: 1; font-size: 15px; font-weight: 700; }
 .stock-price { font-size: 12px; opacity: .95; }
 .back-btn { border: 0; background: none; color: var(--muted); font-size: 14px; padding: 4px 0 8px; cursor: pointer; }
 .stock-hero { display: grid; place-items: center; padding: 18px; border-radius: 18px; margin-bottom: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
