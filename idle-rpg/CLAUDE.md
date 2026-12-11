@@ -11,13 +11,14 @@
 - css/ui.css — арена, панель розділу, нижнє меню (6 кнопок), персонажі
 - js/main.js — запуск, зв'язування модулів
 - js/state.js — newState(), loadState(), saveState(); SAVE_KEY, SAVE_VERSION
-- js/ui/main-screen.js — renderMainScreen(): панель розділу + нижнє меню з 6 кнопок (MENU: 1 = «Персонаж», 2–6 тимчасові), перемикання екранів
-- js/ui/arena.js — renderArena(): арена бою (зараз НЕ підключена; повернемо для екрана бою)
+- js/ui/main-screen.js — renderMainScreen(): арена бою зверху + панель розділу + нижнє меню з 6 кнопок (MENU: 1 = «Персонаж», 2–6 тимчасові), перемикання екранів
+- js/ui/arena.js — mountBattle(el, {autoStart}): арена бою (луг, Лучник стріляє по слизі, урон, здоров'я, вбиті); у грі зверху екрана, бій іде сам; також на полігоні
 - js/art/archer.js — archerSVG(опції), ARCHER_DEFAULTS: детальний Лучник (SVG: капюшон з пером, плащ, колчан, перев'язь, пояс, наручі, лук); класи anim idle/attack/shot
 - js/art/slime.js — slimeSVG(): ворог полігона
 - js/art/meadow.js — meadowSVG(): фон-луг (дерева, хмари, стежка, квіти)
+- css/battle.css — арена бою (сцена, актори, стріли, цифри урону)
 - css/character.css — анімації персонажа (спокій, постріл по колу, одиночний постріл)
-- lab.html + js/lab.js + css/lab.css — ПОЛІГОН: сцена-луг, лучник стріляє по слизі, кнопка «Бій» (стріли, урон, здоров'я ворога, лічильник вбитих)
+- lab.html + js/lab.js + css/lab.css — ПОЛІГОН: та сама арена зверху, як у грі, кнопка «Бій» вмикає/зупиняє
 - js/ui/characters.js — renderCharacters(): карточка героя (портрет, рівень, характеристики, 6 порожніх комірок спорядження)
 - js/data/characters.js — STATS, SLOTS, CHARACTERS (один персонаж — Лучник; числа характеристик)
 - js/ui/*.js — екрани, один файл на екран
@@ -32,8 +33,8 @@
 | Персонажі, характеристики | js/data/characters.js |
 | Вигляд екрана | js/ui/<екран>.js, css/ui.css |
 | Вигляд персонажа | js/art/archer.js, css/character.css; дивитись у lab.html (кнопка «Бій») |
-| Бій на полігоні (швидкість пострілів, урон, ворог) | js/lab.js (SHOT_MS, ENEMY_HP), js/art/slime.js |
-| Вигляд арени бою | js/ui/arena.js, css/ui.css (блок «Арена») |
+| Бій на полігоні (швидкість пострілів, урон, ворог) | js/ui/arena.js (SHOT_MS, ENEMY_HP, урон), js/art/slime.js |
+| Арена бою (вигляд) | css/battle.css, js/art/meadow.js |
 | Кольори, шрифти | css/base.css |
 | Збереження, структура стану | js/state.js (+ міграція) |
 

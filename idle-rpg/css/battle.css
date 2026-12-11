@@ -1,0 +1,22 @@
+/* Арена бою (верх екрана в грі й на полігоні) */
+.arena { position: relative; flex: none; height: clamp(260px, 42vh, 380px); overflow: hidden; border-bottom: 4px solid var(--accent); }
+.battle-bg, .battle-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.battle-hud { position: absolute; top: 8px; left: 0; right: 0; text-align: center; z-index: 5; pointer-events: none; }
+.battle-stats { display: inline-block; padding: 4px 14px; border-radius: 999px; background: rgba(20,19,43,.85); font-size: 13px; font-weight: 700; }
+.battle-stats b { color: var(--accent); }
+.actor { position: absolute; z-index: 3; }
+.archer-wrap { left: 3%; bottom: 17%; width: 40%; max-width: 190px; aspect-ratio: 220 / 260; }
+.enemy-wrap { right: 7%; bottom: 17%; width: 28%; max-width: 135px; }
+.enemy-art { width: 100%; aspect-ratio: 120 / 100; transition: transform .35s, opacity .35s; }
+.enemy-art svg { width: 100%; height: 100%; overflow: visible; }
+.slime-body { transform-origin: 60px 90px; animation: squish 1.2s ease-in-out infinite; }
+@keyframes squish { 50% { transform: scale(1.06, .92); } }
+.enemy-art.hit { filter: brightness(2.2); }
+.enemy-art.die { transform: scale(.2); opacity: 0; }
+.hp { height: 10px; margin: 0 8% 6px; border-radius: 6px; background: #3a1010; border: 2px solid #14132b; overflow: hidden; }
+.hp i { display: block; height: 100%; width: 100%; background: linear-gradient(#ff7a7a, #d9363e); transition: width .15s; }
+.fx { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+.arrow-fx { position: absolute; left: 0; top: 0; width: 54px; height: 12px; }
+.dmg-fx { position: absolute; left: 0; top: 0; font-size: 22px; font-weight: 900; color: #fff; -webkit-text-stroke: 1px #14132b;
+  text-shadow: 0 2px 0 #14132b; animation: dmgfloat .8s ease-out forwards; }
+@keyframes dmgfloat { from { opacity: 1; transform: translate(var(--x), var(--y)); } to { opacity: 0; transform: translate(var(--x), calc(var(--y) - 54px)); } }

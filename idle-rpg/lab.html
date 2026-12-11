@@ -6,18 +6,12 @@
   <title>Полігон лучника</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/character.css">
+  <link rel="stylesheet" href="css/battle.css">
   <link rel="stylesheet" href="css/lab.css">
 </head>
 <body>
   <div id="lab">
-    <div class="scene" id="scene">
-      <div class="scene-bg" id="bg"></div>
-      <div class="lab-hud"><div class="lab-title">Полігон лучника</div>
-        <div class="lab-stats">Урон: <b id="dmg">16</b> · Вбито: <b id="kills">0</b></div></div>
-      <div class="actor archer-wrap" id="archer"></div>
-      <div class="actor enemy-wrap" id="enemy"><div class="hp"><i id="hp"></i></div><div class="enemy-art" id="enemyArt"></div></div>
-      <div class="fx" id="fx"></div>
-    </div>
+    <section class="arena" id="arena"></section>
     <div class="lab-panel"><button class="fight-btn" id="fight">⚔️ Бій</button></div>
     <a class="lab-back" href="./">← До гри</a>
   </div>
