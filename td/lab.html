@@ -15,6 +15,7 @@
 .top a{flex:none;width:36px;height:36px;border-radius:6px;background:linear-gradient(var(--i1),var(--i2));border:1px solid var(--br2);color:var(--br);display:grid;place-items:center;text-decoration:none;font-size:22px}
 .sk.sw{color:#e8b070;border-color:#a8834e;cursor:pointer;box-shadow:inset 0 0 14px #8e182255,0 0 8px #8e182244}.sk.sw.hit{animation:skp .35s}@keyframes skp{30%{transform:scale(.88);background:radial-gradient(#ff8a4a,#5a0a10)}}
 .hpw{flex:1;height:10px;border-radius:5px;background:#1a0f12;border:1px solid var(--br2);overflow:hidden}.hpw i{display:block;height:100%;width:100%;background:linear-gradient(#c03040,#6a1018);transition:width .2s}.sk.sw.act{border-color:#e8b070;box-shadow:0 0 12px #c04030,inset 0 0 14px #c0403088}
+.sk .i{width:70%;height:70%}
 </style>
 </head>
 <body>
@@ -29,7 +30,7 @@
     <div class="sl"><span>Швидкість атаки</span><input id="srate" type="range" min="0.5" max="10" step="0.5" value="1"><b id="vrate">1</b></div>
     <div class="sl"><span>Кількість цілей</span><input id="stg" type="range" min="1" max="10" step="1" value="1"><b id="vtg">1</b></div>
     <div class="sl"><span>Сила</span><input id="sdmg" type="range" min="1" max="200" step="1" value="10"><b id="vdmg">10</b></div>
-    <div class="skills" style="padding:0"><div class="sk sw" id="sk1" data-ic="wave" title="Ударна хвиля"></div><div class="sk sw" id="sk2" data-ic="volley" title="Залп"></div><div class="sk sw" id="sk3" data-ic="bats" title="Атака кажанів"></div><div class="sk sw" id="sk4" data-ic="eye" title="Око демона"></div><div class="sk sw" id="sk5" data-ic="curse" title="Прокляття"></div></div>
+    <div class="skills" style="padding:0;display:grid;grid-template-columns:repeat(8,1fr);gap:5px"><div class="sk sw" id="sk1" data-ic="wave" title="Ударна хвиля"></div><div class="sk sw" id="sk2" data-ic="volley" title="Залп"></div><div class="sk sw" id="sk3" data-ic="bats" title="Атака кажанів"></div><div class="sk sw" id="sk4" data-ic="eye" title="Око демона"></div><div class="sk sw" id="sk5" data-ic="curse" title="Прокляття"></div><div class="sk sw" id="sk6" data-ic="stone" title="Кам'яний погляд"></div><div class="sk sw" id="sk7" data-ic="meteor" title="Пекельний дощ"></div><div class="sk sw" id="sk8" data-ic="chain" title="Пекельна блискавка"></div></div>
   </div>
 </div>
 <script type="module" src="js/lab.js"></script>
