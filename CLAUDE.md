@@ -9,10 +9,11 @@
 - css/base.css — reset, змінні, шрифти
 - css/ui.css — екрани, картки, кнопки
 - js/main.js — запуск, зв'язування модулів
-- js/state.js — newState() {name, money (старт 100 000), incomePerDay, loan, termDeposit, flexDeposit, metals{silver,gold}, stocks{holdings,nextPayoutAt}}, loadState(), saveState(); SAVE_KEY, SAVE_VERSION
+- js/state.js — newState() {name, money (старт 100 000), incomePerDay, loan, termDeposit, flexDeposit, metals{silver,gold}, realty{holdings,nextPayoutAt}, stocks{holdings,nextPayoutAt}}; incomePerDay = дохід від нерухомості (syncIncome), loadState(), saveState(); SAVE_KEY, SAVE_VERSION
 - js/format.js — formatMoney() («1 234 ₴»), formatDuration()
 - js/data/bank.js — константи банку та часу (DAY_MS, ставки, ліміти)
 - js/data/stocks.js — STOCKS (36 компаній; 0,01% ≥ 50 000 ₴), ставки/податок
+- js/data/realty.js — REALTY (Україна, 80 трлн за 100%), ставки: комісія 25%, витрати 85%, дохід 15%/міс, податок продажу 20%
 - js/data/metals.js — METALS: срібло 1000 ₴/г, золото 1 000 000 ₴/г (курс постійний)
 - js/ui/main-screen.js — renderMainScreen(): шапка + ⚙, нижнє меню (MENU: Головна, Нерухомість, Банк, Інвестиції, Магазин), refreshScreen(), перемикання екранів, заголовок екрана в рамці (title)
 - js/ui/home.js — renderHome(): заголовок «Мій кабінет», рамки золота/срібла (г), карта гравця (аватар, ім'я, баланс, дохід за добу) + картка «Мої акції» (сума, дохід за квартал/добу)
@@ -20,8 +21,8 @@
 - js/ui/slider.js — sliderHTML(), bindSlider(): ползунок суми/кількості
 - js/ui/invest.js — renderInvest(): вкладки Акції, Дорогоцінні метали (обмінник)
 - js/ui/stocks.js — renderStocks(): сітка карток 36 акцій, сторінка акції (купити/продати, таблиця власників)
-- js/ui/realty.js — renderRealty(): екран «Купити нерухомість» (заготовка)
-- js/economy.js — maxLoan(), takeLoan(), openTermDeposit(), addFlexDeposit(), withdrawFlexDeposit(), buyMetal(), buyStock(), sellStock(), stockDailyPayout(), stockQuarterPayout(), tickState(state, now) (нарахування/списання за часом)
+- js/ui/realty.js — renderRealty(): картка «Україна» і вікно покупки/продажу (з відсотком 25%, без відсотка, витрати 85%, чистий дохід 15%/міс)
+- js/economy.js — maxLoan(), takeLoan(), openTermDeposit(), addFlexDeposit(), withdrawFlexDeposit(), buyMetal(), buyRealty(), sellRealty(), realtyDailyIncome(), buyStock(), sellStock(), stockDailyPayout(), stockQuarterPayout(), tickState(state, now) (нарахування/списання за часом)
 - js/city-gen.js — генерація міста, районів, об'єктів
 - js/data/*.js — константи (bank.js, metals.js є; потім типи об'єктів, райони, назви, боти)
 - js/ui/*.js — екрани й картки, один файл на екран

@@ -6,8 +6,8 @@ import { saveState } from '../state.js';
 
 let openId = null;
 let message = '';
-const pct = (u) => (u / 100).toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
-const shade = (c) => `linear-gradient(135deg, ${c}, ${c}88)`;
+export const pct = (u) => (u / 100).toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+export const shade = (c) => `linear-gradient(135deg, ${c}, ${c}88)`;
 
 function list(el, state) {
   const sorted = [...STOCKS].sort((a, b) => a.price - b.price);

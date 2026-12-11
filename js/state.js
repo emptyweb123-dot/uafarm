@@ -9,6 +9,7 @@ export function newState() {
     termDeposit: null,   // { amount, payout, unlockAt }
     flexDeposit: { balance: 0, nextPayoutAt: 0 },
     metals: { silver: 0, gold: 0 },   // грами
+    realty: { holdings: {}, nextPayoutAt: 0 }, // holdings: { id: кроків по 0,01% }
     stocks: { holdings: {}, nextPayoutAt: 0 },  // holdings: { id: кроків по 0,01% }
   };
 }

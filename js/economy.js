@@ -1,5 +1,6 @@
 // Лише розрахунки та дії над станом (банк). Без DOM і без localStorage.
 import { METALS } from './data/metals.js';
+import { REALTY, REALTY_BUY_FEE, REALTY_EXPENSE_RATE, REALTY_NET_RATE, REALTY_MONTH_DAYS, REALTY_SELL_TAX } from './data/realty.js';
 import { STOCKS, STOCK_UNITS, STOCK_QUARTER_RATE, STOCK_QUARTER_DAYS, STOCK_SELL_TAX } from './data/stocks.js';
 import { DAY_MS, MONTH_DAYS, LOAN_MAX, LOAN_MULT, LOAN_RATE, LOAN_DAYS, TERM_RATE, FLEX_RATE } from './data/bank.js';
 
@@ -74,6 +75,12 @@ export function tickState(state, now) {
     st.nextPayoutAt += DAY_MS;
     changed = true;
   }
+  const rl = state.realty;
+  while (realtyValue(state) > 0 && now >= rl.nextPayoutAt) {
+    state.money += realtyDailyIncome(state);
+    rl.nextPayoutAt += DAY_MS;
+    changed = true;
+  }
   return changed;
 }
 
@@ -130,5 +137,50 @@ export function sellStock(state, id, units) {
   state.stocks.holdings[id] -= units;
   if (state.stocks.holdings[id] === 0) delete state.stocks.holdings[id];
   if (stockHoldingsValue(state) === 0) state.stocks.nextPayoutAt = 0;
+  return OK;
+}
+
+// ---- Нерухомість: 1 крок = 0,01%; «сума» = ціна без відсотка ----
+export const findRealty = (id) => REALTY.find((o) => o.id === id);
+export const realtyBase = (o, units) => (o.price / STOCK_UNITS) * units;                 // сума без відсотка
+export const realtyBuyCost = (o, units) => Math.round(realtyBase(o, units) * (1 + REALTY_BUY_FEE)); // з відсотком 25%
+export const realtyExpenses = (base) => Math.floor(base * REALTY_EXPENSE_RATE + 1e-9);   // витрати 85%
+export const realtyMonthlyNet = (base) => Math.floor(base * REALTY_NET_RATE + 1e-9);     // чистий дохід/міс 15%
+export const realtySellGain = (o, units) => Math.floor(realtyBase(o, units) * (1 - REALTY_SELL_TAX) + 1e-9);
+export const realtyOwned = (state, id) => state.realty.holdings[id] || 0;
+
+export function realtyValue(state) {
+  let sum = 0;
+  for (const id in state.realty.holdings) sum += realtyBase(findRealty(id), state.realty.holdings[id]);
+  return sum;
+}
+// Дохід за добу = чистий дохід за місяць / 30.
+export const realtyDailyIncome = (state) => Math.floor(realtyValue(state) * REALTY_NET_RATE / REALTY_MONTH_DAYS + 1e-9);
+const syncIncome = (state) => { state.incomePerDay = realtyDailyIncome(state); };
+
+export function buyRealty(state, id, units, now) {
+  const o = findRealty(id);
+  if (!o) return fail('Невідомий об\'єкт');
+  if (!validAmount(units)) return fail('Оберіть частку');
+  if (realtyOwned(state, id) + units > STOCK_UNITS) return fail('Не більше 100% об\'єкта');
+  const cost = realtyBuyCost(o, units);
+  if (cost > state.money) return fail('Недостатньо коштів');
+  if (realtyValue(state) === 0) state.realty.nextPayoutAt = now + DAY_MS;
+  state.money -= cost;
+  state.realty.holdings[id] = realtyOwned(state, id) + units;
+  syncIncome(state);
+  return OK;
+}
+
+export function sellRealty(state, id, units) {
+  const o = findRealty(id);
+  if (!o) return fail('Невідомий об\'єкт');
+  if (!validAmount(units)) return fail('Оберіть частку');
+  if (units > realtyOwned(state, id)) return fail('У вас немає такої частки');
+  state.money += realtySellGain(o, units);
+  state.realty.holdings[id] -= units;
+  if (state.realty.holdings[id] === 0) delete state.realty.holdings[id];
+  if (realtyValue(state) === 0) state.realty.nextPayoutAt = 0;
+  syncIncome(state);
   return OK;
 }

@@ -6,7 +6,7 @@ import { STOCKS } from '../js/data/stocks.js';
 
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log('ok -', name); }
-const mk = (o = {}) => ({ money: 0, stocks: { holdings: {}, nextPayoutAt: 0 }, incomePerDay: 0, loan: null, termDeposit: null,
+const mk = (o = {}) => ({ money: 0, realty: { holdings: {}, nextPayoutAt: 0 }, stocks: { holdings: {}, nextPayoutAt: 0 }, incomePerDay: 0, loan: null, termDeposit: null,
   flexDeposit: { balance: 0, nextPayoutAt: 0 }, ...o });
 
 test('ліміт кредиту = дохід×100', () => assert.equal(eco.maxLoan(1000), 100000));
@@ -111,6 +111,32 @@ test('акції: продаж з податком 20%', () => {
   assert.ok(eco.sellStock(s, 'test', 100).ok);
   assert.equal(s.money, 80000);
   assert.equal(s.stocks.holdings.test, undefined);
+});
+
+test('нерухомість: 1% України = 800 млрд, з відсотком 25% = 1 трлн', () => {
+  const s = mk({ money: 2e12 });
+  assert.ok(eco.buyRealty(s, 'ukraine', 100, 0).ok);
+  assert.equal(s.money, 2e12 - 1e12);
+  assert.equal(eco.realtyExpenses(800e9), 680e9);
+  assert.equal(eco.realtyMonthlyNet(800e9), 120e9);
+});
+test('нерухомість: дохід за добу = 15%/30, синхронізується в incomePerDay і виплачується', () => {
+  const s = mk({ money: 2e12 });
+  eco.buyRealty(s, 'ukraine', 100, 0);
+  assert.equal(s.incomePerDay, 4_000_000_000);
+  const m = s.money;
+  eco.tickState(s, 2 * DAY_MS);
+  assert.equal(s.money, m + 8_000_000_000);
+});
+test('нерухомість: продаж з податком 20%, без грошей/понад 100% — відмова', () => {
+  const s = mk({ money: 2e12 });
+  eco.buyRealty(s, 'ukraine', 100, 0);
+  const m = s.money;
+  assert.ok(eco.sellRealty(s, 'ukraine', 100).ok);
+  assert.equal(s.money, m + 640e9);
+  assert.equal(s.incomePerDay, 0);
+  assert.equal(eco.buyRealty(mk({ money: 1 }), 'ukraine', 1, 0).ok, false);
+  assert.equal(eco.buyRealty(mk({ money: 1e15 }), 'ukraine', 10001, 0).ok, false);
 });
 
 console.log(`\nПройшло: ${passed}`);
