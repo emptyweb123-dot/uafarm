@@ -1,6 +1,7 @@
 // Лише розрахунки та дії над станом (банк). Без DOM і без localStorage.
 import { METALS } from './data/metals.js';
-import { REALTY, REALTY_BUY_FEE, REALTY_EXPENSE_RATE, REALTY_NET_RATE, REALTY_MONTH_DAYS, REALTY_SELL_TAX } from './data/realty.js';
+import { REALTY_BY_ID } from './data/biz.js';
+import { REALTY_BUY_FEE, REALTY_EXPENSE_RATE, REALTY_NET_RATE, REALTY_MONTH_DAYS, REALTY_SELL_TAX } from './data/realty.js';
 import { STOCKS, STOCK_UNITS, STOCK_QUARTER_RATE, STOCK_QUARTER_DAYS, STOCK_SELL_TAX } from './data/stocks.js';
 import { DAY_MS, MONTH_DAYS, LOAN_MAX, LOAN_MULT, LOAN_RATE, LOAN_DAYS, TERM_RATE, FLEX_RATE } from './data/bank.js';
 
@@ -141,7 +142,7 @@ export function sellStock(state, id, units) {
 }
 
 // ---- Нерухомість: 1 крок = 0,01%; «сума» = ціна без відсотка ----
-export const findRealty = (id) => REALTY.find((o) => o.id === id);
+export const findRealty = (id) => REALTY_BY_ID.get(id);
 export const realtyBase = (o, units) => (o.price / STOCK_UNITS) * units;                 // сума без відсотка
 const pc = (r) => Math.round(r * 100);   // відсотки цілими: точніше на великих сумах
 export const realtyBuyCost = (o, units) => Math.round(realtyBase(o, units) * (100 + pc(REALTY_BUY_FEE)) / 100); // з відсотком 25%

@@ -6,8 +6,10 @@ import { findRealty, realtyBase, realtyBuyCost, realtyExpenses, realtyMonthlyNet
   realtyOwned, buyRealty, sellRealty } from '../economy.js';
 import { saveState } from '../state.js';
 import { pct, shade } from './stocks.js';
+import { renderRegion } from './realty-region.js';
 
 let openId = null;
+let regionId = null;
 let message = '';
 const p0 = (r) => `${Math.round(r * 100)}%`;
 
@@ -15,9 +17,11 @@ function list(el, state) {
   el.innerHTML = `<div class="stock-grid">${[...REALTY].sort((a, b) => b.price - a.price).map((o) => `
     <button class="stock-card" data-obj="${o.id}" style="background:${shade(o.color)}">
       <span class="stock-img">${o.icon}</span><span class="stock-name">${o.name}</span>
-      <span class="stock-price">100% = ${formatShort(o.price)}</span></button>`).join('')}</div>`;
+      <span class="stock-price">${formatShort(o.price)}</span></button>`).join('')}</div>`;
   el.querySelectorAll('[data-obj]').forEach((b) => b.addEventListener('click', () => {
-    openId = b.dataset.obj; message = ''; renderRealty(el, state);
+    message = '';
+    if (b.dataset.obj === 'ukraine') openId = 'ukraine'; else regionId = b.dataset.obj;
+    renderRealty(el, state);
   }));
 }
 
@@ -76,5 +80,12 @@ function detail(el, state, o) {
 
 export function renderRealty(el, state) {
   const o = openId && findRealty(openId);
-  if (o) detail(el, state, o); else list(el, state);
+  if (o) return detail(el, state, o);
+  const region = regionId && findRealty(regionId);
+  if (region) {
+    return renderRegion(el, region,
+      (id) => { openId = id; message = ''; renderRealty(el, state); },
+      () => { regionId = null; renderRealty(el, state); });
+  }
+  list(el, state);
 }

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import * as eco from '../js/economy.js';
 import { DAY_MS } from '../js/data/bank.js';
+import { BIZ, CATEGORIES } from '../js/data/biz.js';
 import { REALTY } from '../js/data/realty.js';
 import { STOCKS } from '../js/data/stocks.js';
 
@@ -157,6 +158,23 @@ test('міграція v1→v2: +10 000 000 ₴ один раз', () => {
     assert.equal(m.loadState().money, 10_000_500);
     assert.equal(m.newState().money, 10_100_000);
   });
+});
+
+test('підприємства: 1350 (по 50 на регіон, 10 категорій × 5), ціни ≥ 1 млн і кратні 10 000, id унікальні', () => {
+  assert.equal(BIZ.length, 1350);
+  assert.equal(CATEGORIES.length, 10);
+  assert.equal(BIZ.filter((o) => o.region === 'kyiv').length, 50);
+  assert.ok(BIZ.every((o) => o.price >= 1e6 && o.price % 10000 === 0));
+  assert.equal(new Set(BIZ.map((o) => o.id)).size, 1350);
+});
+test('підприємство: купівля, дохід за добу, продаж як у нерухомості', () => {
+  const o = BIZ[0];                       // 1% = 100 кроків
+  const s = mk({ money: 1e12 });
+  assert.ok(eco.buyRealty(s, o.id, 100, 0).ok);
+  assert.equal(s.money, 1e12 - Math.round(o.price / 100 * 1.25));
+  assert.equal(s.incomePerDay, Math.floor(o.price / 100 * 0.15 / 30));
+  assert.ok(eco.sellRealty(s, o.id, 100).ok);
+  assert.equal(s.incomePerDay, 0);
 });
 
 console.log(`\nПройшло: ${passed}`);
