@@ -1,0 +1,7 @@
+/* Базові стилі: reset, змінні, шрифти */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root { --bg: #12101c; --panel: #1c1930; --panel2: #272344; --text: #f1f0f7; --muted: #9a96b5;
+  --accent: #a78bfa; --line: rgba(255,255,255,.08); }
+html, body, #app { height: 100%; }
+body { background: radial-gradient(circle at 50% -10%, #2a2150, var(--bg) 60%); color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }

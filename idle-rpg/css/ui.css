@@ -1,0 +1,12 @@
+/* Стилі інтерфейсу: екрани, нижнє меню */
+#app { display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; }
+.topbar { padding: 12px 14px; text-align: center; border-bottom: 1px solid var(--line); }
+.title { font-size: 16px; font-weight: 700; letter-spacing: .3px; }
+.content { flex: 1; overflow-y: auto; padding: 12px; }
+.menu { display: grid; grid-template-columns: repeat(6, 1fr); background: var(--panel);
+  border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.menu button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0;
+  border: 0; background: none; color: var(--muted); font-size: 10px; cursor: pointer; }
+.menu button .ico { font-size: 20px; }
+.menu button.active { color: var(--accent); font-weight: 700; box-shadow: inset 0 2px 0 var(--accent); }
+.menu button:active { background: var(--panel2); }
