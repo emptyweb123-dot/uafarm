@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import * as eco from '../js/economy.js';
 import { DAY_MS } from '../js/data/bank.js';
+import { REALTY } from '../js/data/realty.js';
 import { STOCKS } from '../js/data/stocks.js';
 
 let passed = 0;
@@ -137,6 +138,14 @@ test('нерухомість: продаж з податком 20%, без гр�
   assert.equal(s.incomePerDay, 0);
   assert.equal(eco.buyRealty(mk({ money: 1 }), 'ukraine', 1, 0).ok, false);
   assert.equal(eco.buyRealty(mk({ money: 1e15 }), 'ukraine', 10001, 0).ok, false);
+});
+
+test('нерухомість: 27 областей/міст, сума цін = 80 трлн, ціни кратні 10 000', () => {
+  const regions = REALTY.filter((o) => o.id !== 'ukraine');
+  assert.equal(regions.length, 27);
+  assert.equal(regions.reduce((a, o) => a + o.price, 0), 80_000_000_000_000);
+  assert.ok(REALTY.every((o) => o.price % 10000 === 0));
+  assert.equal(new Set(REALTY.map((o) => o.id)).size, 28);
 });
 
 console.log(`\nПройшло: ${passed}`);

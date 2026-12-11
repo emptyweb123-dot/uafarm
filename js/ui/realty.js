@@ -12,7 +12,7 @@ let message = '';
 const p0 = (r) => `${Math.round(r * 100)}%`;
 
 function list(el, state) {
-  el.innerHTML = `<div class="stock-grid">${REALTY.map((o) => `
+  el.innerHTML = `<div class="stock-grid">${[...REALTY].sort((a, b) => b.price - a.price).map((o) => `
     <button class="stock-card" data-obj="${o.id}" style="background:${shade(o.color)}">
       <span class="stock-img">${o.icon}</span><span class="stock-name">${o.name}</span>
       <span class="stock-price">100% = ${formatShort(o.price)}</span></button>`).join('')}</div>`;
