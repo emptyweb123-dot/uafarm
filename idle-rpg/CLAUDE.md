@@ -19,6 +19,7 @@
 - css/battle.css — арена бою (сцена, актори, стріли, цифри урону)
 - css/character.css — анімації персонажа (спокій, постріл по колу, одиночний постріл)
 - lab.html + js/lab.js + css/lab.css — ПОЛІГОН: та сама арена зверху, як у грі, кнопка «Бій» вмикає/зупиняє
+- archer_battle.html — ПОЛІГОН-2 (один canvas-файл за ТЗ): висока арена, кнопки «БІЙ»/«АВТОБІЙ», рівень героя за перемоги, збереження `archer_battle_save`
 - js/ui/characters.js — renderCharacters(): карточка героя (портрет, рівень, характеристики, 6 порожніх комірок спорядження)
 - js/data/characters.js — STATS, SLOTS, CHARACTERS (один персонаж — Лучник; числа характеристик)
 - js/ui/*.js — екрани, один файл на екран
@@ -45,6 +46,7 @@
 - Змінюєш структуру збереження — пиши **міграцію**, не скидай прогрес гравців.
 - Посилання на гру: https://emptyweb123-dot.github.io/uafarm/idle-rpg/
 - Полігон персонажа: https://emptyweb123-dot.github.io/uafarm/idle-rpg/lab.html
+- Полігон бою (canvas): https://emptyweb123-dot.github.io/uafarm/idle-rpg/archer_battle.html
 
 ## Правила економії токенів
 - На початку задачі читай CLAUDE.md, а не весь проєкт.
