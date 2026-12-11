@@ -18,7 +18,7 @@ function nearest(){let b=null,bd=1e9;const R=val('range');for(const e of S.en){c
 function step(dt){
   S.t+=dt;if(S.over>0){S.over-=dt;if(S.over<=0)reset();return}
   if(S.left>0){S.spawnT-=dt;if(S.spawnT<=0){spawn();S.left--;S.spawnT=Math.max(.3,1.1-S.wave*.03)}}
-  else if(!S.en.length){S.wave++;S.hp=Math.min(val('hp'),S.hp+val('hp')*.25);startWave()}
+  else if(!S.en.length){S.wave++;try{localStorage.setItem('td_best',Math.max(+localStorage.getItem('td_best')||1,S.wave-1))}catch(e){}S.hp=Math.min(val('hp'),S.hp+val('hp')*.25);startWave()}
   S.cd-=dt;const tg=nearest();
   if(tg&&S.cd<=0){S.cd=1/val('rate');S.sh.push({x:CX,y:CY-18,tg,v:520});S.fx.push({k:'muz',t:.12})}
   for(const b of S.sh){if(!b.tg||b.tg.hp<=0){b.dead=1;continue}const dx=b.tg.x-b.x,dy=b.tg.y-b.y,d=Math.hypot(dx,dy),m=b.v*dt;

@@ -4,15 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Оборона башти</title>
-<link rel="stylesheet" href="css/td.css">
+<link rel="stylesheet" href="css/menu.css">
 </head>
 <body>
-<div id="app">
-  <div class="top"><div id="wave">Хвиля 1</div><div id="gold">🪙 0</div><button id="speed">x1</button></div>
-  <canvas id="c" width="540" height="620"></canvas>
-  <div class="hpbar"><div id="hpfill"></div><span id="hptext"></span></div>
-  <div class="ups" id="ups"></div>
+<canvas id="bg" width="540" height="960"></canvas>
+<div class="screen">
+  <div class="bar">
+    <button class="ic" data-soon>⚙️</button><button class="ic" data-soon>✉️</button>
+    <div class="sp"></div>
+    <div class="pill"><span class="gem g">💚</span>0</div><div class="pill"><span class="gem p">💎</span>0</div>
+  </div>
+  <div class="title"><h1>Поля</h1><div>Найкращий: <b id="best">1</b></div></div>
+  <div class="side"><button data-soon>📰<small>Новини</small></button><button data-soon>📖<small>Щоденник</small></button><button data-soon>📜<small>Завдання</small></button></div>
+  <div class="slots"><div class="slot">🏰</div><div class="slot lock">🔒</div></div>
+  <a class="play" href="game.html">грати</a>
+  <nav class="nav">
+    <button data-soon>🏪<small>Магазин</small></button><button data-soon>🔨<small>Кузня</small></button>
+    <button class="on">🗺️<small>Карта</small></button><button data-soon>🛡️<small>Башта</small></button><button data-soon>🧙<small>Маг</small></button>
+  </nav>
+  <div id="toast">Скоро!</div>
 </div>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/menu.js"></script>
 </body>
 </html>
