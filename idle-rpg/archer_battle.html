@@ -35,18 +35,57 @@ function T(s,x,y,size,col,a=1,st=5,sc=OUT,al='center'){ctx.font=`bold ${size|0}p
 
 /* ---------- background ---------- */
 const bg=document.createElement('canvas');bg.width=BW;bg.height=BH;
-(function(){const c=ctx;const g=bg.getContext('2d');const save=ctx;let seed=5;const r=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
- const gr=g.createLinearGradient(0,0,0,HOR);gr.addColorStop(0,'#5faaeb');gr.addColorStop(1,'#cdeefa');g.fillStyle=gr;g.fillRect(0,0,BW,HOR);
- g.fillStyle='#82b98c';g.beginPath();g.moveTo(0,HOR);for(let x=0;x<=BW+40;x+=40)g.lineTo(x,HOR-70-50*Math.sin(x/160)-r()*20);g.lineTo(BW,HOR);g.fill();
- g.fillStyle='#76be55';g.fillRect(0,HOR,BW,BH-HOR);
- for(const[col,yb,sz]of[['#468c55',HOR+5,55],['#32734a',HOR+25,70]]){let x=-30;while(x<BW+60){const rr=sz+r()*25;g.fillStyle='#5f412d';g.fillRect(x-7,yb-rr*.6,14,rr*.6);g.beginPath();g.ellipse(x,yb-rr*1.3,rr*.8,rr*.8,0,0,TAU);g.fillStyle=col;g.fill();g.lineWidth=3;g.strokeStyle='rgba(32,26,44,.45)';g.stroke();x+=rr*1.1+r()*30}}
- g.fillStyle='#76be55';g.fillRect(0,HOR+25,BW,BH);
- g.fillStyle='#cdaf78';g.beginPath();g.moveTo(0,590+DY);g.lineTo(BW,560+DY);g.lineTo(BW,715+DY);g.lineTo(0,725+DY);g.fill();
- g.strokeStyle='#aa8c5f';g.lineWidth=4;g.beginPath();g.moveTo(0,590+DY);g.lineTo(BW,560+DY);g.moveTo(0,725+DY);g.lineTo(BW,715+DY);g.stroke();
- for(let i=0;i<190;i++){const x=r()*BW,y=r()<.8?HOR+40+r()*(790-HOR-40):975+r()*45;
-  if(r()<.3){g.beginPath();g.arc(x,y,6,0,TAU);g.fillStyle=['#fff078','#ffa0be','#fff'][(r()*3)|0];g.fill();g.lineWidth=2;g.strokeStyle=OUT;g.stroke()}
-  else{g.strokeStyle='#50963c';g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(x-5,y-14);g.moveTo(x,y);g.lineTo(x+5,y-12);g.stroke()}}
- for(let i=0;i<14;i++){g.beginPath();g.ellipse(r()*BW,600+DY+r()*110,9,5,0,0,TAU);g.fillStyle='#af9164';g.fill()}
+(function(){const g=bg.getContext('2d');let seed=7;const r=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ const lg=(y0,y1,st)=>{const q=g.createLinearGradient(0,y0,0,y1);st.forEach(([o,c])=>q.addColorStop(o,c));return q};
+ const rg=(x,y,r0,r1,st)=>{const q=g.createRadialGradient(x,y,r0,x,y,r1);st.forEach(([o,c])=>q.addColorStop(o,c));return q};
+ /* небо: тёплый горизонт, солнце с ореолом */
+ g.fillStyle=lg(0,HOR,[[0,'#2f7fd6'],[.55,'#7ec4f2'],[.9,'#d9f0f7'],[1,'#fbeec6']]);g.fillRect(0,0,BW,HOR);
+ g.fillStyle=rg(860,110,0,420,[[0,'rgba(255,248,200,.95)'],[.12,'rgba(255,238,170,.55)'],[.5,'rgba(255,230,150,.14)'],[1,'rgba(255,230,150,0)']]);g.fillRect(0,0,BW,HOR+40);
+ g.fillStyle='#fffbe0';g.beginPath();g.arc(860,110,34,0,TAU);g.fill();
+ /* лучи света */
+ for(let i=0;i<7;i++){const a=1.9+i*.17+r()*.05;g.fillStyle='rgba(255,246,200,.07)';g.beginPath();g.moveTo(860,110);g.lineTo(860+Math.cos(a)*900,110+Math.sin(a)*900);g.lineTo(860+Math.cos(a+.07)*900,110+Math.sin(a+.07)*900);g.fill()}
+ /* дальние горы с воздушной дымкой и бликами */
+ const ridge=(base,amp,f1,f2,ph)=>{const pts=[];for(let x=0;x<=BW+20;x+=20)pts.push([x,base-amp*(.55+.45*Math.sin(x/f1+ph))-amp*.35*Math.abs(Math.sin(x/f2+ph*2))]);return pts};
+ for(const[base,amp,c0,c1,ph,hz]of[[HOR-30,120,'#9fb4de','#c7d6ee',1,.35],[HOR-5,90,'#7d9cc9','#b4cde0',3,.2]]){const pts=ridge(base,amp,130,53,ph);
+  g.beginPath();g.moveTo(0,HOR);pts.forEach(p=>g.lineTo(p[0],p[1]));g.lineTo(BW,HOR);g.closePath();g.fillStyle=lg(base-amp*1.2,HOR,[[0,c0],[1,c1]]);g.fill();
+  for(let i=1;i<pts.length-1;i++){const[x,y]=pts[i];if(pts[i-1][1]>y&&pts[i+1][1]>y&&y<base-amp*.9){g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.moveTo(x-22,y+26);g.lineTo(x,y);g.lineTo(x+20,y+24);g.lineTo(x+4,y+17);g.lineTo(x-8,y+27);g.fill()}
+   g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=3;g.beginPath();g.moveTo(pts[i-1][0],pts[i-1][1]);g.lineTo(x,y);g.stroke()}
+  g.fillStyle=`rgba(230,245,250,${hz})`;g.fillRect(0,HOR-60,BW,60)}
+ /* зелёные холмы */
+ g.fillStyle=lg(HOR-90,HOR+10,[[0,'#8fcf7a'],[1,'#5fa05c']]);g.beginPath();g.moveTo(0,HOR+10);for(let x=0;x<=BW+40;x+=30)g.lineTo(x,HOR-45-34*Math.sin(x/170+1)-12*Math.sin(x/53));g.lineTo(BW,HOR+10);g.fill();
+ /* земля: перспективная трава с полосами кошения */
+ g.fillStyle=lg(HOR-10,BH,[[0,'#8bd26a'],[.35,'#6fbd4c'],[1,'#3f8f3a']]);g.fillRect(0,HOR-10,BW,BH);
+ for(let i=0;i<14;i++){const y0=HOR+Math.pow(i/14,1.7)*(BH-HOR),y1=HOR+Math.pow((i+1)/14,1.7)*(BH-HOR);if(i%2){g.fillStyle='rgba(20,70,20,.10)';g.fillRect(0,y0,BW,y1-y0)}}
+ /* деревья: объёмные кроны с подсветкой справа-сверху (солнце) */
+ const tree=(x,yb,rr,pal,sh)=>{g.fillStyle='rgba(15,50,25,.35)';g.beginPath();g.ellipse(x-rr*.1,yb+3,rr*.95,rr*.2,0,0,TAU);g.fill();
+  g.fillStyle=lg(yb-rr*.9,yb,[[0,'#7b5638'],[1,'#3d2818']]);g.fillRect(x-rr*.12,yb-rr*.9,rr*.24,rr*.9);
+  for(const[dx,dy,k]of[[-.55,-1.1,.62],[.55,-1.15,.6],[0,-1.55,.7],[0,-1.05,.78]]){const cx=x+dx*rr,cy=yb+dy*rr,rd=rr*k;
+   g.fillStyle=rg(cx+rd*.35,cy-rd*.4,rd*.05,rd*1.15,[[0,pal[0]],[.5,pal[1]],[1,pal[2]]]);g.beginPath();g.arc(cx,cy,rd,0,TAU);g.fill()}
+  g.fillStyle=pal[0];g.globalAlpha=.5;for(let i=0;i<9;i++){g.beginPath();g.arc(x+(r()-.35)*rr*1.1,yb-rr*(.7+r()*1.1),rr*.07,0,TAU);g.fill()}g.globalAlpha=1;
+  g.fillStyle='rgba(10,30,40,.18)';g.beginPath();g.arc(x-rr*.45,yb-rr*.75,rr*.5,0,TAU);g.fill()};
+ for(const[yb,sz,pal]of[[HOR+2,34,['#8ec97c','#4f9560','#2e6b4a']],[HOR+22,48,['#9cdc6e','#4aa247','#24633a']]]){let x=-30;while(x<BW+60){tree(x,yb,sz+r()*18,pal);x+=sz*1.5+r()*26}}
+ g.fillStyle=lg(HOR-10,HOR+45,[[0,'rgba(235,250,235,0)'],[.5,'rgba(235,250,235,.2)'],[1,'rgba(235,250,235,0)']]);g.fillRect(0,HOR-10,BW,55);
+ /* дорога: перспектива, объём, колеи, края */
+ const t0=400-0,A=[[0,590+DY],[BW,560+DY],[BW,715+DY],[0,725+DY]];
+ g.fillStyle='rgba(30,60,20,.35)';g.beginPath();g.moveTo(0,A[0][1]-10);g.lineTo(BW,A[1][1]-10);g.lineTo(BW,A[2][1]+12);g.lineTo(0,A[3][1]+12);g.fill();
+ g.fillStyle=lg(A[1][1],A[3][1],[[0,'#d9be86'],[.5,'#c9a971'],[1,'#a98a58']]);g.beginPath();g.moveTo(0,A[0][1]);g.lineTo(BW,A[1][1]);g.lineTo(BW,A[2][1]);g.lineTo(0,A[3][1]);g.fill();
+ g.strokeStyle='rgba(255,240,200,.55)';g.lineWidth=3;g.beginPath();g.moveTo(0,A[0][1]+2);g.lineTo(BW,A[1][1]+2);g.stroke();
+ g.strokeStyle='rgba(90,60,30,.5)';g.lineWidth=5;g.beginPath();g.moveTo(0,A[3][1]);g.lineTo(BW,A[2][1]);g.stroke();
+ for(const f of[.38,.68]){g.strokeStyle='rgba(110,80,45,.35)';g.lineWidth=7;g.beginPath();g.moveTo(0,A[0][1]+(A[3][1]-A[0][1])*f);g.lineTo(BW,A[1][1]+(A[2][1]-A[1][1])*f);g.stroke();g.strokeStyle='rgba(255,235,190,.3)';g.lineWidth=2;g.beginPath();g.moveTo(0,A[0][1]+(A[3][1]-A[0][1])*f-5);g.lineTo(BW,A[1][1]+(A[2][1]-A[1][1])*f-5);g.stroke()}
+ for(let i=0;i<46;i++){const x=r()*BW,top=A[0][1]+(A[1][1]-A[0][1])*x/BW,bot=A[3][1]+(A[2][1]-A[3][1])*x/BW,y=top+10+r()*(bot-top-20),s=2+r()*5;
+  g.fillStyle='rgba(60,40,20,.35)';g.beginPath();g.ellipse(x+1.5,y+2,s*1.3,s*.6,0,0,TAU);g.fill();g.fillStyle=lg(y-s,y+s,[[0,'#e6d3a6'],[1,'#9d8156']]);g.beginPath();g.ellipse(x,y,s*1.2,s*.7,0,0,TAU);g.fill()}
+ /* трава, цветы, камни по сторонам дороги */
+ const onRoad=(x,y)=>y>A[0][1]+(A[1][1]-A[0][1])*x/BW-14&&y<A[3][1]+(A[2][1]-A[3][1])*x/BW+16;
+ const spots=[];for(let i=0;i<330;i++){const u=Math.pow(r(),.8),y=HOR+16+u*(BH-HOR-16),x=r()*BW;if(!onRoad(x,y))spots.push([x,y,.55+u*.8,r()])}
+ spots.sort((p,q)=>p[1]-q[1]);
+ for(const[x,y,k,q]of spots){
+  if(q<.17){g.fillStyle='rgba(20,60,20,.3)';g.beginPath();g.ellipse(x,y+2,8*k,3*k,0,0,TAU);g.fill();g.strokeStyle='#3f8a35';g.lineWidth=1.6*k;g.beginPath();g.moveTo(x,y+2);g.lineTo(x,y-14*k);g.stroke();const col=['#fff27a','#ff9fc2','#ffffff','#b9a6ff'][(q*23|0)%4];for(let a=0;a<5;a++){g.fillStyle=col;g.beginPath();g.arc(x+Math.cos(a*1.257)*5*k,y-15*k+Math.sin(a*1.257)*5*k,3.2*k,0,TAU);g.fill()}g.fillStyle='#e8a020';g.beginPath();g.arc(x,y-15*k,2.4*k,0,TAU);g.fill()}
+  else if(q<.24){g.fillStyle='rgba(20,50,20,.35)';g.beginPath();g.ellipse(x+2,y+2,13*k,5*k,0,0,TAU);g.fill();g.fillStyle=rg(x-3*k,y-6*k,1,14*k,[[0,'#d6d6d0'],[1,'#74747a']]);g.beginPath();g.ellipse(x,y-2*k,12*k,8*k,0,0,TAU);g.fill()}
+  else{for(let b=-2;b<=2;b++){g.strokeStyle=b%2?'#4f9a3c':'#3a7e30';g.lineWidth=2*k;g.lineCap='round';g.beginPath();g.moveTo(x+b*3*k,y);g.quadraticCurveTo(x+b*4*k,y-9*k,x+b*6*k+2,y-15*k*(.7+q*.5));g.stroke()}}}
+ /* передний план: кусты по углам и мягкое затемнение краёв */
+ for(const bx of[40,160,1010,930]){const by=BH-6,rr=34+r()*14;g.fillStyle='rgba(10,40,15,.4)';g.beginPath();g.ellipse(bx,by+4,rr*1.4,rr*.3,0,0,TAU);g.fill();for(const[dx,dy]of[[-.8,-.1],[.8,-.15],[0,-.6]]){g.fillStyle=rg(bx+dx*rr+rr*.3,by+dy*rr-rr*.4,2,rr*1.05,[[0,'#9de06a'],[.55,'#3f9a3e'],[1,'#1f5a2e']]);g.beginPath();g.arc(bx+dx*rr,by+dy*rr,rr*.8,0,TAU);g.fill()}}
+ g.fillStyle=rg(BW/2,BH*.45,BH*.35,BW*.75,[[0,'rgba(0,0,0,0)'],[1,'rgba(10,20,40,.38)']]);g.fillRect(0,0,BW,BH);
+ g.fillStyle=lg(BH-60,BH,[[0,'rgba(10,30,20,0)'],[1,'rgba(10,30,20,.3)']]);g.fillRect(0,BH-60,BW,60);
 })();
 
 /* ---------- state ---------- */
