@@ -102,3 +102,11 @@
 .stocks-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
 .stocks-card .stat b { color: #4ade80; font-size: 14px; }
 .stocks-card .stat:nth-child(2) b { color: var(--accent); }
+
+/* Золото і срібло на головній */
+.metal-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.metal-box { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px;
+  border: 1px solid var(--line); background: linear-gradient(135deg, var(--panel2), var(--panel)); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+.metal-box .metal-ico { font-size: 28px; }
+.metal-box small { display: block; color: var(--muted); font-size: 12px; }
+.metal-box b { font-size: 16px; color: var(--accent); }

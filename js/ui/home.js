@@ -3,7 +3,12 @@ import { formatMoney } from '../format.js';
 import { stockHoldingsValue, stockQuarterPayout, stockDailyPayout } from '../economy.js';
 
 export function renderHome(el, state) {
+  const m = state.metals;
   el.innerHTML = `
+    <div class="metal-boxes">
+      <div class="metal-box"><span class="metal-ico gold">🪙</span><div><small>Золото</small><b>${m.gold.toLocaleString('uk-UA')} г</b></div></div>
+      <div class="metal-box"><span class="metal-ico silver">🪙</span><div><small>Срібло</small><b>${m.silver.toLocaleString('uk-UA')} г</b></div></div>
+    </div>
     <section class="player-card">
       <div class="avatar">${[...state.name][0].toUpperCase()}</div>
       <div class="player-info">
