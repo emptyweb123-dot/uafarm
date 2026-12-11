@@ -160,11 +160,11 @@ test('міграція v1→v2: +10 000 000 ₴ один раз', () => {
   });
 });
 
-test('підприємства: 1350 (по 50 на регіон, 10 категорій × 5), ціни ≥ 1 млн і кратні 10 000, id унікальні', () => {
+test('підприємства: 1350 (по 50 на регіон, 10 категорій × 5), ціни ≥ 50 млн і кратні 10 000, id унікальні', () => {
   assert.equal(BIZ.length, 1350);
   assert.equal(CATEGORIES.length, 10);
   assert.equal(BIZ.filter((o) => o.region === 'kyiv').length, 50);
-  assert.ok(BIZ.every((o) => o.price >= 1e6 && o.price % 10000 === 0));
+  assert.ok(BIZ.every((o) => o.price >= 50e6 && o.price % 10000 === 0));
   assert.equal(new Set(BIZ.map((o) => o.id)).size, 1350);
 });
 test('підприємство: купівля, дохід за добу, продаж як у нерухомості', () => {
