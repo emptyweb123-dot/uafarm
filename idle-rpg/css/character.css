@@ -1,0 +1,14 @@
+/* Малюнок персонажа та його анімації (використовується грою і полігоном lab.html) */
+svg.archer { display: block; width: 100%; height: 100%; overflow: visible; }
+.archer .string-rest { opacity: 0; }
+.archer.idle .fig { animation: a-bob 1.6s ease-in-out infinite; }
+.archer.idle .a-shadow { animation: a-shadow 1.6s ease-in-out infinite; transform-origin: 100px 248px; }
+.archer.attack .arrow { animation: a-fly 1.4s ease-in infinite; }
+.archer.attack .string-drawn { animation: a-drawn 1.4s infinite; }
+.archer.attack .string-rest { animation: a-rest 1.4s infinite; }
+@keyframes a-bob { 50% { transform: translateY(-5px); } }
+@keyframes a-shadow { 50% { transform: scale(.88); opacity: .7; } }
+@keyframes a-fly { 0%, 45% { transform: none; opacity: 1; } 70% { transform: translateX(110px); opacity: 0; }
+  71%, 85% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes a-drawn { 0%, 45% { opacity: 1; } 46%, 85% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes a-rest { 0%, 45% { opacity: 0; } 46%, 85% { opacity: 1; } 100% { opacity: 0; } }

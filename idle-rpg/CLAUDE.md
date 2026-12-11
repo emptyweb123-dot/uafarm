@@ -11,8 +11,11 @@
 - css/ui.css — арена, панель розділу, нижнє меню (6 кнопок), персонажі
 - js/main.js — запуск, зв'язування модулів
 - js/state.js — newState(), loadState(), saveState(); SAVE_KEY, SAVE_VERSION
-- js/ui/main-screen.js — renderMainScreen(): арена зверху + панель розділу + нижнє меню з 6 кнопок (MENU: 1 = «Персонаж», 2–6 тимчасові), перемикання екранів
-- js/ui/arena.js — renderArena(): арена бою зверху (сцена, лучник)
+- js/ui/main-screen.js — renderMainScreen(): панель розділу + нижнє меню з 6 кнопок (MENU: 1 = «Персонаж», 2–6 тимчасові), перемикання екранів
+- js/ui/arena.js — renderArena(): арена бою (зараз НЕ підключена; повернемо для екрана бою)
+- js/art/archer.js — archerSVG(опції кольорів/анімації), ARCHER_DEFAULTS: намальований Лучник (SVG)
+- css/character.css — анімації персонажа (спокій, постріл)
+- lab.html + js/lab.js + css/lab.css — ПОЛІГОН персонажа: масштаб, фон, анімація, кольори частин, вивід налаштувань
 - js/ui/characters.js — renderCharacters(): карточка героя (портрет, рівень, характеристики, 6 порожніх комірок спорядження)
 - js/data/characters.js — STATS, SLOTS, CHARACTERS (один персонаж — Лучник; числа характеристик)
 - js/ui/*.js — екрани, один файл на екран
@@ -26,6 +29,7 @@
 | Кнопки нижнього меню | js/ui/main-screen.js (MENU) |
 | Персонажі, характеристики | js/data/characters.js |
 | Вигляд екрана | js/ui/<екран>.js, css/ui.css |
+| Вигляд персонажа | js/art/archer.js, css/character.css; пробувати в lab.html |
 | Вигляд арени бою | js/ui/arena.js, css/ui.css (блок «Арена») |
 | Кольори, шрифти | css/base.css |
 | Збереження, структура стану | js/state.js (+ міграція) |
@@ -36,6 +40,7 @@
 - localStorage ключ: `idlerpg_save` (інший, ніж у старої гри). Структура збереження має поле `version`.
 - Змінюєш структуру збереження — пиши **міграцію**, не скидай прогрес гравців.
 - Посилання на гру: https://emptyweb123-dot.github.io/uafarm/idle-rpg/
+- Полігон персонажа: https://emptyweb123-dot.github.io/uafarm/idle-rpg/lab.html
 
 ## Правила економії токенів
 - На початку задачі читай CLAUDE.md, а не весь проєкт.

@@ -28,7 +28,7 @@
 @keyframes flicker { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.12) rotate(3deg); } }
 
 /* ---- Панель розділу ---- */
-.panel-tab { flex: none; display: flex; justify-content: center; margin-top: 10px; }
+.panel-tab { flex: none; display: flex; justify-content: center; margin-top: 12px; }
 .panel-tab span { padding: 5px 22px; border: 3px solid var(--accent); border-radius: 10px; background: var(--panel);
   font-weight: 800; font-size: 14px; letter-spacing: .6px; text-transform: uppercase; box-shadow: 0 3px 0 var(--dark); }
 .content { flex: 1; overflow-y: auto; padding: 12px; }
@@ -53,7 +53,7 @@
 .hero-body { display: flex; gap: 10px; padding: 10px; }
 .hero-portrait { flex: none; width: 128px; min-height: 190px; border-radius: 14px; border: 3px solid var(--accent); display: grid; place-items: center;
   background: radial-gradient(circle at 50% 40%, var(--aura), #14132b 75%); box-shadow: inset 0 0 24px rgba(0,0,0,.5); }
-.hero-portrait span { font-size: 78px; filter: drop-shadow(0 5px 0 rgba(0,0,0,.4)); }
+.hero-portrait svg { width: 100%; height: 100%; padding: 8px 2px; }
 .hero-params { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 12px; background: var(--dark); }
 .params-title { text-align: center; font-size: 12px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
 .hero-params .stat { font-size: 13px; padding: 7px 0; border-top: 1px solid rgba(255,255,255,.08); }

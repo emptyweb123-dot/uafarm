@@ -1,5 +1,6 @@
 // Екран «Персонаж»: карточка героя (портрет, рівень, характеристики, спорядження).
 import { CHARACTERS, STATS, SLOTS } from '../data/characters.js';
+import { archerSVG } from '../art/archer.js';
 
 export function renderCharacters(el, state) {
   const c = CHARACTERS[0];
@@ -7,7 +8,7 @@ export function renderCharacters(el, state) {
     <section class="hero-card">
       <header class="hero-head"><span class="hero-title">${c.name}</span><span class="hero-level">Рівень ${c.level}</span></header>
       <div class="hero-body">
-        <div class="hero-portrait" style="--aura:${c.color}"><span>${c.icon}</span></div>
+        <div class="hero-portrait" style="--aura:${c.color}">${archerSVG({ anim: 'idle' })}</div>
         <div class="hero-params">
           <div class="params-title">Параметри героя</div>
           ${STATS.map((s) => `<div class="stat"><span>${s.icon} ${s.label}</span><b>${c.stats[s.id]}</b></div>`).join('')}
