@@ -52,7 +52,7 @@ $('sk1').onclick=()=>{S.waves.push(castWave(CX,CY,P.range,P.dmg));const b=$('sk1
 const press=id=>{const b=$(id);b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')};
 $('sk2').onclick=()=>{const[tx,ty]=turretAt(CX,GY,CS),tg=S.en.filter(e=>Math.hypot(e.x-CX,e.y-CY)<=P.range+e.r);press('sk2');if(!tg.length)return;
   S.aim=Math.atan2(tg[0].y-ty,tg[0].x-tx);S.fire=1;S.sh.push(...castVolley(tx,ty,tg,P.dmg))};
-// навичка 3 — кажани (5 с, 50% сили за укус, лікування 50% шкоди)
+// навичка 3 — кажани (1,5 с, 50% сили за укус, лікування 50% шкоди)
 $('sk3').onclick=()=>{const[tx,ty]=turretAt(CX,GY,CS);S.swarms.push(castBats(tx,ty));press('sk3')};
 // навичка 4 — око демона (промінь по колу, 100% сили)
 const inRange=e=>Math.hypot(e.x-CX,e.y-CY)<=P.range+e.r;
