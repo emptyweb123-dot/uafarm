@@ -47,7 +47,7 @@ function upBtn(st){const c=cost(D,st.id),mx=maxed(D,st.id),can=!mx&&D[st.cur]>=c
 // зберегти прокрутку списку при перемальовуванні
 const keepScroll=root=>{const t=root.querySelector('.scr')?.scrollTop||0;return()=>{const s=root.querySelector('.scr');if(s)s.scrollTop=t}};
 function pages(){bar();
-  const st=[...STATS,TARGETS,CRIT,CRITD,GOLD2].map(s=>[s.icon,s.short||s.name,s.fmt(val(D,s.id))]);
+  const st=[...STATS,TARGETS,CRIT,CRITD].map(s=>[s.icon,s.short||s.name,s.fmt(val(D,s.id))]);
   const keep=keepScroll($('p-tower'));
   $('p-tower').innerHTML=`<div class="fix"><div class="panel"><h2>Замок</h2><div class="tcard"><canvas id="tc" width="360" height="460"></canvas><div class="stats">${st.map(a=>`<div><span>${ic(a[0])}${a[1]}</span><b>${a[2]}</b></div>`).join('')}</div></div></div></div><div class="scr"><div class="panel"><h2>Покращення</h2>${[...STATS,TARGETS].map(upBtn).join('')}</div></div>`;keep();
   $('p-up').innerHTML=`<div class="panel"><h2>Темні дари</h2>${[GOLDUP,SOULUP,SOULCH,GOLD2,CRIT,CRITD].map(upBtn).join('')}</div>`;
