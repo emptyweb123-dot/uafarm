@@ -15,7 +15,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const val=id=>pv(D,id);
 const q=new URLSearchParams(location.search),SEL=q.has('d')?fixSel(D,q.get('d'),q.get('c'),q.get('l')):fixSel(D,D.sel.d,D.sel.c,D.sel.l);
 const DF=SEL.d,CHP=SEL.c,LVL=SEL.l,N=num(CHP,LVL);D.sel=SEL;dirty=true;
-const S={state:'play',paused:false,gold:0,souls:0,hp:100,wave:N,left:0,spawnT:1,en:[],sh:[],fx:[],coins:[],cd:0,speed:1,over:0,t:0};
+const S={state:'play',paused:false,gold:0,souls:0,gems:0,hp:100,wave:N,left:0,spawnT:1,en:[],sh:[],fx:[],coins:[],cd:0,speed:1,over:0,t:0};
 function startWave(){S.left=mon(N,false,DF).count;S.spawnT=1}
 function spawn(){const a=Math.random()*Math.PI*2,boss=S.left===1&&isBoss(LVL),m=mon(N,boss,DF),hp=m.hp;
   S.en.push({x:CX+Math.cos(a)*(W*.75),y:CY+Math.sin(a)*(H*.75),hp,max:hp,sp:boss?m.speed:rnd(.8,1.2)*m.speed,r:boss?16:8,boss,ph:Math.random()*6,fl:0,g:m.gold,dps:m.dps})}
@@ -35,6 +35,7 @@ function step(dt){
     if(d>50+e.r){e.x+=dx/d*sp*dt;e.y+=dy/d*sp*dt;e.ph+=dt*8}
     else{S.hp-=e.dps*dt/(1+pv(D,'def')*.1);e.ph+=dt*14}}
   for(const e of S.en)if(e.hp<=0){if(Math.random()<val('soulch')/100){const m=val('souls')/100,n=Math.floor(m)+(Math.random()<m%1?1:0);S.souls+=n;S.fx.push({k:'num',x:e.x,y:e.y-20,t:1.2,v:'👻+'+n})}
+   if(Math.random()<val('gemch')/100){S.gems++;S.fx.push({k:'num',x:e.x,y:e.y-34,t:1.2,v:'+1 кристал',c:'#ff6a8a',big:1})}
    const x2=Math.random()<val('gold2')/100?2:1;if(x2>1)S.fx.push({k:'num',x:e.x,y:e.y-24,t:1,v:'x2',c:'#ffd040',big:1});
    for(let i=0;i<(e.boss?8:2);i++)S.coins.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),v:Math.max(1,Math.round(e.g/(e.boss?8:2)))*x2,t:0})}
   S.en=S.en.filter(e=>e.hp>0);
@@ -47,10 +48,10 @@ function step(dt){
 let NEXT=null;
 function finish(win){S.state=win?'win':'lose';
   if(win){D.prog[DF][CHP]=Math.max(D.prog[DF][CHP],LVL);NEXT=nextOf(D,DF,CHP,LVL)}
-  if(win){D.gold+=S.gold;D.souls+=S.souls;D.prog[DF][CHP]=Math.max(D.prog[DF][CHP],LVL);D.sel=NEXT||SEL;save(D);dirty=false}
+  if(win){D.gold+=S.gold;D.souls+=S.souls;D.gems+=S.gems;D.prog[DF][CHP]=Math.max(D.prog[DF][CHP],LVL);D.sel=NEXT||SEL;save(D);dirty=false}
   $('res').className='modal '+(win?'win':'lose');$('res').style.display='flex';
   $('rtitle').textContent=win?'Перемога!':'Поразка';
-  $('rbody').innerHTML=win?`<div class="rw"><span>${ic('coin')} Золото</span><b>+${S.gold}</b></div><div class="rw"><span>${ic('soul')} Душі</span><b>+${S.souls}</b></div>`:'<p class="lose-t">Покращ башту та навички</p>';
+  $('rbody').innerHTML=win?`<div class="rw"><span>${ic('coin')} Золото</span><b>+${S.gold}</b></div><div class="rw"><span>${ic('soul')} Душі</span><b>+${S.souls}</b></div>${S.gems?`<div class="rw"><span>${ic('gem')} Кристали</span><b>+${S.gems}</b></div>`:''}`:'<p class="lose-t">Покращ башту та навички</p>';
   $('rnext').style.display=win&&NEXT?'':'none'}
 const CS=.4,FIELD=buildField(W,H,DPR);
 // шкода від башти й навичок (прокляття +50%) і лікування

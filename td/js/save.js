@@ -14,7 +14,8 @@ export const SOULCH={id:'soulch',name:'Шанс дропа душ',icon:'luck',b
 export const GOLD2={id:'gold2',name:'Шанс х2 золота',short:'Х2 золота',icon:'coins',base:.5,step:.045,max:100,cur:'souls',fmt:v=>v.toFixed(2)+'%'};
 export const CRIT={id:'crit',name:'Шанс критичного удару',short:'Шанс криту',icon:'crit',base:2,step:.43,max:100,cur:'souls',fmt:v=>v.toFixed(2)+'%'};
 export const CRITD={id:'critd',name:'Сила критичного удару',short:'Сила криту',icon:'critd',base:110,step:2.4,max:100,cur:'souls',fmt:v=>(Math.round(v*10)/10)+'%'};
-const ALL=[...STATS,TARGETS,GOLDUP,SOULUP,SOULCH,GOLD2,CRIT,CRITD],KEY='td_save';
+export const GEMCH={id:'gemch',name:'Шанс кристала з монстра',icon:'gem',base:.01,step:.0099,max:100,cur:'souls',fmt:v=>v.toFixed(2)+'%'};
+const ALL=[...STATS,TARGETS,GOLDUP,SOULUP,SOULCH,GOLD2,CRIT,CRITD,GEMCH],KEY='td_save';
 export function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
   d.gold=+d.gold||0;d.gems=+d.gems||0;d.souls=+d.souls||0;
   if(!d.prog){d.prog=[0,1,2,3].map(()=>Array(10).fill(0));if(d.done)d.prog[0][0]=Math.min(25,+d.done)}delete d.done;
