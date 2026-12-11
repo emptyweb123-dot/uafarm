@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Полігон башти</title>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+SC:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/td.css">
+<style>
+.lab{padding:6px 8px 10px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(#141016,#08060a);border-top:1px solid var(--br2)}
+.row{display:flex;gap:6px}.row button{flex:1;padding:8px 2px;border-radius:5px;border:1px solid var(--br2);background:linear-gradient(var(--i1),var(--i2));color:var(--bone);font:700 13px var(--f);box-shadow:inset 0 0 0 1px #0009}
+.row button.on{background:linear-gradient(#8e1822,#3a060b);color:#f4e2c0;border-color:#b08050}
+.sl{display:flex;align-items:center;gap:8px;font-size:13px;color:#c8b8a0}.sl span{width:118px}.sl b{width:34px;text-align:right;color:#e8d2a0}.sl input{flex:1;accent-color:#8e1822}
+#info{position:absolute;left:8px;top:54px;font:600 12px var(--f);color:#c8b8a0;text-shadow:0 1px 2px #000;pointer-events:none}
+.top a{flex:none;width:36px;height:36px;border-radius:6px;background:linear-gradient(var(--i1),var(--i2));border:1px solid var(--br2);color:var(--br);display:grid;place-items:center;text-decoration:none;font-size:22px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top"><a href="index.html">‹</a><div id="wave">Полігон башти</div></div>
+  <canvas id="c"></canvas>
+  <div id="info"></div>
+  <div class="lab">
+    <div class="row"><button id="b1">Монстр</button><button id="b10">Хвиля ×10</button><button id="bb">Бос</button><button id="bc">Очистити</button></div>
+    <div class="row"><button id="bauto">Авто-спавн</button><button id="bfire" class="on">Стрільба</button><button id="bslow">Сповільнення</button></div>
+    <div class="sl"><span>Швидкість атаки</span><input id="srate" type="range" min="0.5" max="10" step="0.5" value="1"><b id="vrate">1</b></div>
+    <div class="sl"><span>Кількість цілей</span><input id="stg" type="range" min="1" max="10" step="1" value="1"><b id="vtg">1</b></div>
+    <div class="sl"><span>Сила</span><input id="sdmg" type="range" min="1" max="200" step="1" value="10"><b id="vdmg">10</b></div>
+    <div class="skills" style="padding:0"><div class="sk" data-ic="flame"></div><div class="sk" data-ic="flame"></div><div class="sk" data-ic="flame"></div><div class="sk" data-ic="flame"></div><div class="sk" data-ic="flame"></div></div>
+  </div>
+</div>
+<script type="module" src="js/lab.js"></script>
+</body>
+</html>

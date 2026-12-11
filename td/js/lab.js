@@ -1,0 +1,35 @@
+// Полігон башти: тут доробляємо анімації удару й навички. Монстри не шкодять замку.
+import {drawCastle,turretAt} from './castle.js';
+import {buildField,drawFog,drawMon,drawBolt} from './field.js';
+import {applyIcons} from './icons.js';
+applyIcons();
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d'),RB=cv.getBoundingClientRect(),W=540,H=Math.max(420,Math.round(W*(RB.height||600)/(RB.width||540))),CX=W/2,CY=H/2,GY=CY+30,CS=.4,DPR=Math.min(2,devicePixelRatio||1);
+cv.width=W*DPR;cv.height=H*DPR;ctx.scale(DPR,DPR);
+const FIELD=buildField(W,H,DPR),rnd=(a,b)=>a+Math.random()*(b-a);
+const P={rate:1,tg:1,dmg:10,auto:false,fire:true,slow:false,range:180};
+const S={t:0,en:[],sh:[],fx:[],cd:0,aim:-1.57,fire:0,kills:0,autoT:0};
+function spawn(boss=false){const a=Math.random()*Math.PI*2,hp=boss?400:60;S.en.push({x:CX+Math.cos(a)*W*.7,y:CY+Math.sin(a)*H*.6,hp,max:hp,sp:boss?28:rnd(30,45),r:boss?16:8,boss,ph:Math.random()*6,fl:0})}
+function step(dt){S.t+=dt;
+  if(P.auto){S.autoT-=dt;if(S.autoT<=0){spawn(Math.random()<.08);S.autoT=.6}}
+  S.cd-=dt;const tgs=S.en.map(e=>[Math.hypot(e.x-CX,e.y-CY),e]).filter(([d,e])=>d<=P.range+e.r).sort((a,b)=>a[0]-b[0]).slice(0,P.tg).map(a=>a[1]);
+  if(P.fire&&tgs.length&&S.cd<=0){S.cd=1/P.rate;const[tx,ty]=turretAt(CX,GY,CS);S.aim=Math.atan2(tgs[0].y-ty,tgs[0].x-tx);S.fire=1;for(const tg of tgs)S.sh.push({x:tx,y:ty,tg,v:480,tr:[]})}
+  S.fire=Math.max(0,S.fire-dt*4);
+  for(const b of S.sh){if(b.tg.hp<=0){b.dead=1;continue}b.tr.push([b.x,b.y]);if(b.tr.length>8)b.tr.shift();const dx=b.tg.x-b.x,dy=b.tg.y-b.y,d=Math.hypot(dx,dy),m=b.v*dt;
+    if(d<=m+b.tg.r){b.dead=1;b.tg.hp-=P.dmg;b.tg.fl=.1;S.fx.push({x:b.tg.x,y:b.tg.y-10,t:.6,v:P.dmg})}else{b.x+=dx/d*m;b.y+=dy/d*m}}
+  S.sh=S.sh.filter(b=>!b.dead);
+  for(const e of S.en){e.fl-=dt;const dx=CX-e.x,dy=CY-e.y,d=Math.hypot(dx,dy);if(d>50+e.r){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;e.ph+=dt*8}else e.ph+=dt*14}
+  S.kills+=S.en.filter(e=>e.hp<=0).length;S.en=S.en.filter(e=>e.hp>0);
+  for(const f of S.fx)f.t-=dt;S.fx=S.fx.filter(f=>f.t>0)}
+function draw(){ctx.clearRect(0,0,W,H);ctx.drawImage(FIELD,0,0,W,H);
+  ctx.setLineDash([10,8]);ctx.strokeStyle='rgba(200,60,60,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,P.range,0,7);ctx.stroke();ctx.setLineDash([]);
+  const list=[...S.en.map(e=>[e.y+e.r,e]),[GY,null]].sort((p,q)=>p[0]-q[0]);
+  for(const[,e]of list)e?drawMon(ctx,e,S.t):drawCastle(ctx,CX,GY,CS,S.t,S.aim,S.fire);
+  drawFog(ctx,S.t,W,H);for(const b of S.sh)drawBolt(ctx,b);
+  ctx.font='bold 15px Georgia,serif';ctx.textAlign='center';for(const f of S.fx){ctx.globalAlpha=Math.min(1,f.t*3);ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#f0d8a8';const y=f.y-(.6-f.t)*40;ctx.strokeText(f.v,f.x,y);ctx.fillText(f.v,f.x,y);ctx.globalAlpha=1}}
+// керування
+$('b1').onclick=()=>spawn();$('b10').onclick=()=>{for(let i=0;i<10;i++)spawn()};$('bb').onclick=()=>spawn(true);$('bc').onclick=()=>{S.en=[];S.sh=[]};
+const tog=(id,k)=>{$(id).onclick=()=>{P[k]=!P[k];$(id).classList.toggle('on',P[k])}};tog('bauto','auto');tog('bfire','fire');tog('bslow','slow');
+for(const[id,k,v]of[['srate','rate','vrate'],['stg','tg','vtg'],['sdmg','dmg','vdmg']])$(id).oninput=e=>{P[k]=+e.target.value;$(v).textContent=P[k]};
+let last=performance.now(),fps=60;
+(function loop(n){const dt=Math.min(.05,(n-last)/1000)*(P.slow?.25:1);fps=fps*.95+.05*(1000/Math.max(1,n-last));last=n;step(dt);draw();
+  $('info').textContent=`Монстрів: ${S.en.length} · Вбито: ${S.kills} · FPS: ${fps|0}`;requestAnimationFrame(loop)})(last);
