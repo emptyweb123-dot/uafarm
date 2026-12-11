@@ -1,16 +1,16 @@
 // Постійні характеристики башти (зберігаються між боями) і валюти. Ключ: td_save
 // Башта: покращення за ЗОЛОТО, до 1000 рівня (цілі — до 10). Покращення «Покращення» — за ДУШІ, у відсотках, до 100 рівня.
 export const STATS=[
-  {id:'hp',name:"Здоров'я",icon:'❤️',base:30,step:5,cost:30,max:1000,cur:'gold',fmt:v=>v},
-  {id:'dmg',name:'Сила',icon:'⚔️',base:10,step:2,cost:30,max:1000,cur:'gold',fmt:v=>v},
-  {id:'rate',name:'Швидкість атаки',icon:'⚡',base:1,step:.01,cost:40,max:1000,cur:'gold',fmt:v=>v.toFixed(2)+' уд/с'},
-  {id:'def',name:'Захист',icon:'🛡️',base:5,step:1,cost:40,max:1000,cur:'gold',fmt:v=>v},
-  {id:'range',name:'Радіус атаки',icon:'🎯',base:150,step:.5,cost:40,max:1000,cur:'gold',fmt:v=>v}
+  {id:'hp',name:"Здоров'я",icon:'heart',base:30,step:5,cost:30,max:1000,cur:'gold',fmt:v=>v},
+  {id:'dmg',name:'Сила',icon:'sword',base:10,step:2,cost:30,max:1000,cur:'gold',fmt:v=>v},
+  {id:'rate',name:'Швидкість атаки',icon:'bolt',base:1,step:.01,cost:40,max:1000,cur:'gold',fmt:v=>v.toFixed(2)+' уд/с'},
+  {id:'def',name:'Захист',icon:'shield',base:5,step:1,cost:40,max:1000,cur:'gold',fmt:v=>v},
+  {id:'range',name:'Радіус атаки',icon:'target',base:150,step:.5,cost:40,max:1000,cur:'gold',fmt:v=>v}
 ];
-export const TARGETS={id:'targets',name:'Кількість цілей',icon:'🎯',base:1,step:1,cost:200,max:9,cur:'gold',fmt:v=>v,shift:1};
-export const GOLDUP={id:'goldmul',name:'Золото з монстрів',icon:'🪙',base:100,step:5,max:100,cur:'souls',fmt:v=>v+'%'};
-export const SOULUP={id:'souls',name:'Душі з монстра',icon:'👻',base:100,step:2,max:100,cur:'souls',fmt:v=>v+'%'};
-export const SOULCH={id:'soulch',name:'Шанс дропа душ',icon:'🍀',base:.5,step:.045,max:100,cur:'souls',fmt:v=>v.toFixed(2)+'%'};
+export const TARGETS={id:'targets',name:'Кількість цілей',icon:'crowd',base:1,step:1,cost:200,max:9,cur:'gold',fmt:v=>v,shift:1};
+export const GOLDUP={id:'goldmul',name:'Золото з монстрів',icon:'coin',base:100,step:5,max:100,cur:'souls',fmt:v=>v+'%'};
+export const SOULUP={id:'souls',name:'Душі з монстра',icon:'soul',base:100,step:2,max:100,cur:'souls',fmt:v=>v+'%'};
+export const SOULCH={id:'soulch',name:'Шанс дропа душ',icon:'luck',base:.5,step:.045,max:100,cur:'souls',fmt:v=>v.toFixed(2)+'%'};
 const ALL=[...STATS,TARGETS,GOLDUP,SOULUP,SOULCH],KEY='td_save';
 export function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
   d.gold=+d.gold||0;d.gems=+d.gems||0;d.souls=+d.souls||0;

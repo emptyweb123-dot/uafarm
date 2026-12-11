@@ -1,5 +1,8 @@
 // Оборона башти: дуже простий прототип (башта в центрі, вороги йдуть з усіх боків)
-const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,CX=W/2,CY=H/2;
+// полотно підганяємо під реальний розмір (без розтягування: коло лишається колом), чітко на HiDPI
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),RB=cv.getBoundingClientRect(),W=540,H=Math.max(480,Math.round(W*(RB.height||620)/(RB.width||540))),CX=W/2,CY=H/2,DPR=Math.min(2,devicePixelRatio||1);
+cv.width=W*DPR;cv.height=H*DPR;ctx.scale(DPR,DPR);
+import {ic,applyIcons} from './icons.js';applyIcons();
 import {load,save,val as pv,fixSel,nextOf} from './save.js';
 import {mon,isBoss,num,PER} from './monsters.js';
 import {drawCastle,turretAt} from './castle.js';
@@ -43,12 +46,12 @@ function finish(win){S.state=win?'win':'lose';
   if(win){D.gold+=S.gold;D.souls+=S.souls;D.prog[DF][CHP]=Math.max(D.prog[DF][CHP],LVL);D.sel=NEXT||SEL;save(D);dirty=false}
   $('res').className='modal '+(win?'win':'lose');$('res').style.display='flex';
   $('rtitle').textContent=win?'Перемога!':'Поразка';
-  $('rbody').innerHTML=win?`<div class="rw"><span>🪙 Золото</span><b>+${S.gold}</b></div><div class="rw"><span>👻 Душі</span><b>+${S.souls}</b></div>`:'<p class="lose-t">Покращ башту та навички</p>';
+  $('rbody').innerHTML=win?`<div class="rw"><span>${ic('coin')} Золото</span><b>+${S.gold}</b></div><div class="rw"><span>${ic('soul')} Душі</span><b>+${S.souls}</b></div>`:'<p class="lose-t">Покращ башту та навички</p>';
   $('rnext').style.display=win&&NEXT?'':'none'}
-const CS=.4,FIELD=buildField(W,H);
+const CS=.4,FIELD=buildField(W,H,DPR);
 function draw(){
   ctx.clearRect(0,0,W,H);
-  ctx.drawImage(FIELD,0,0);
+  ctx.drawImage(FIELD,0,0,W,H);
   // радіус дальності
   ctx.setLineDash([10,8]);ctx.strokeStyle='rgba(200,60,60,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,val('range'),0,7);ctx.stroke();ctx.setLineDash([]);
   // вороги й замок сортуємо за y (глибина)
@@ -58,12 +61,12 @@ function draw(){
   drawFog(ctx,S.t,W,H);
   for(const b of S.sh)drawBolt(ctx,b);
   for(const c of S.coins){ctx.fillStyle='#ffc233';ctx.strokeStyle='#201a2c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,6,0,7);ctx.fill();ctx.stroke()}
-  ctx.font='bold 18px sans-serif';ctx.textAlign='center';
-  for(const f of S.fx)if(f.k==='num'){ctx.globalAlpha=Math.min(1,f.t*3);ctx.lineWidth=4;ctx.strokeStyle='#201a2c';ctx.fillStyle='#fff';ctx.strokeText(f.v,f.x,f.y-(.6-f.t)*40);ctx.fillText(f.v,f.x,f.y-(.6-f.t)*40);ctx.globalAlpha=1}
+  ctx.font='bold 15px Georgia,serif';ctx.textAlign='center';
+  for(const f of S.fx)if(f.k==='num'){ctx.globalAlpha=Math.min(1,f.t*3);ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#f0d8a8';ctx.strokeText(f.v,f.x,f.y-(.6-f.t)*40);ctx.fillText(f.v,f.x,f.y-(.6-f.t)*40);ctx.globalAlpha=1}
   if(false){ctx.fillStyle='rgba(20,10,30,.6)';ctx.fillRect(0,H/2-50,W,100);ctx.font='bold 44px sans-serif';ctx.lineWidth=7;ctx.strokeStyle='#201a2c';ctx.fillStyle='#ff6a6a';ctx.strokeText('ПОРАЗКА',CX,H/2);ctx.fillText('ПОРАЗКА',CX,H/2)}
 }
 function ui(){
-  $('wave').textContent='Гл.'+(CHP+1)+' · Рівень '+LVL;$('gold').textContent='🪙 '+Math.floor(S.gold)+'  👻 '+S.souls;
+  $('wave').textContent='Гл.'+(CHP+1)+' · Рівень '+LVL;$('gold').textContent=Math.floor(S.gold);$('soulsv').textContent=S.souls;
   const mx=val('hp');$('hpfill').style.width=Math.max(0,S.hp/mx*100)+'%';$('hptext').textContent=Math.max(0,Math.ceil(S.hp))+' / '+mx;
 }
 const au=$('auto');const showAuto=()=>{au.textContent='АВТО: '+(D.auto?'ВКЛ':'ВИКЛ');au.classList.toggle('on',D.auto)};
@@ -73,7 +76,7 @@ S.hp=val('hp');startWave();
 // меню (шестерня): пауза та завершення рівня
 const open=id=>$(id).style.display='flex',close=id=>$(id).style.display='none';
 $('gear').onclick=()=>open('menu');$('mclose').onclick=()=>close('menu');
-$('mpause').onclick=()=>{S.paused=!S.paused;$('mpause').textContent=S.paused?'▶ Продовжити':'⏸ Пауза';$('pz').style.display=S.paused?'block':'none';close('menu')};
+$('mpause').onclick=()=>{S.paused=!S.paused;$('mpause').textContent=S.paused?'Продовжити':'Пауза';$('pz').style.display=S.paused?'block':'none';close('menu')};
 $('mquit').onclick=()=>{close('menu');open('warn')};
 $('wstay').onclick=()=>close('warn');
 $('wleave').onclick=()=>{S.state='quit';location.href='level.html'};

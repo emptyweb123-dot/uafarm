@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Оборона башти</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+SC:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/menu.css">
 </head>
 <body>
 <canvas id="bg" width="540" height="960"></canvas>
 <div class="screen">
   <div class="bar">
-    <button class="ic" data-soon>⚙️</button><button class="ic" data-soon>✉️</button>
+    <button class="ic" data-soon data-ic="gear"></button><button class="ic" data-soon data-ic="mail"></button>
     <div class="sp"></div>
-    <div class="pill"><span>🪙</span><b id="gold">0</b></div><div class="pill"><span>👻</span><b id="souls">0</b></div><div class="pill"><span>💎</span><b id="gems">0</b></div>
+    <div class="pill"><span data-ic="coin"></span><b id="gold">0</b></div><div class="pill"><span data-ic="soul"></span><b id="souls">0</b></div><div class="pill"><span data-ic="gem"></span><b id="gems">0</b></div>
   </div>
   <section class="page on" id="p-home">
     <div class="title"><h1>Поля</h1><div>Найкращий: <b id="best">1</b></div></div>
-    <div class="side"><button data-soon>📰<small>Новини</small></button><button data-soon>📖<small>Щоденник</small></button><button data-soon>📜<small>Завдання</small></button></div>
-    <div class="slots"><div class="slot">🏰</div><div class="slot lock" id="boss">🔒</div></div>
+    <div class="side"><button data-soon data-ic="scroll"><small>Новини</small></button><button data-soon data-ic="book"><small>Щоденник</small></button><button data-soon data-ic="quest"><small>Завдання</small></button></div>
+    <div class="slots"><div class="slot" data-ic="tower"></div><div class="slot lock" id="boss" data-ic="skull"></div></div>
     <a class="play" href="level.html">грати</a>
   </section>
   <section class="page" id="p-tower"></section>
@@ -25,8 +26,8 @@
   <section class="page" id="p-up"></section>
   <section class="page" id="p-shop"></section>
   <nav class="nav">
-    <button data-p="tower">🏰<small>Башта</small></button><button data-p="skills">✨<small>Навички</small></button>
-    <button class="on" data-p="home">🗺️<small>Карта</small></button><button data-p="up">⬆️<small>Покращення</small></button><button data-p="shop">🏪<small>Магазин</small></button>
+    <button data-p="tower" data-ic="tower"><small>Башта</small></button><button data-p="skills" data-ic="flame"><small>Навички</small></button>
+    <button class="on" data-p="home" data-ic="map"><small>Карта</small></button><button data-p="up" data-ic="anvil"><small>Покращення</small></button><button data-p="shop" data-ic="pouch"><small>Магазин</small></button>
   </nav>
   <div id="toast">Скоро!</div>
 </div>

@@ -1,5 +1,5 @@
 // Похмуре поле бою (статичний буфер), туман, монстри в готичному стилі, вогняні снаряди
-export function buildField(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');let seed=21;const r=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+export function buildField(W,H,k=1){const c=document.createElement('canvas');c.width=W*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);let seed=21;const r=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
   let q=g.createRadialGradient(W/2,H/2,30,W/2,H/2,W*.85);q.addColorStop(0,'#3e4636');q.addColorStop(.6,'#262b22');q.addColorStop(1,'#0d0f0b');g.fillStyle=q;g.fillRect(0,0,W,H);
   for(let i=0;i<900;i++){const x=r()*W,y=r()*H;g.strokeStyle=`rgba(${r()<.5?'90,100,60':'40,45,30'},${.25+r()*.3})`;g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+r()*4-2,y-3-r()*5);g.stroke()}
   for(let i=0;i<60;i++){g.fillStyle=`rgba(20,16,14,${.06+r()*.08})`;g.beginPath();g.ellipse(r()*W,r()*H,6+r()*18,3+r()*8,r()*3,0,7);g.fill()}
@@ -11,7 +11,7 @@ export function buildField(W,H){const c=document.createElement('canvas');c.width
   // мертві дерева по краях
   const branch=(x,y,a,len,w,dep)=>{const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;g.strokeStyle='#120d0c';g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();if(dep>0)for(const k of[-1,1])branch(x2,y2,a+k*(.35+r()*.4),len*(.62+r()*.15),w*.62,dep-1)};
   const trees=[[25,60],[515,90],[18,250],[525,300],[30,470],[510,520],[60,600],[480,610],[150,20],[400,24],[270,10],[200,612],[350,615]];
-  for(const[x,y]of trees){g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(x+10,y+4,26,7,0,0,7);g.fill();branch(x,y,-Math.PI/2+(r()-.5)*.3,26+r()*10,7,4)}
+  for(const[x,y0]of trees){const y=y0*H/620;g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(x+10,y+4,26,7,0,0,7);g.fill();branch(x,y,-Math.PI/2+(r()-.5)*.3,26+r()*10,7,4)}
   q=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(5,3,10,.7)');g.fillStyle=q;g.fillRect(0,0,W,H);return c}
 export function drawFog(ctx,t,W,H){ctx.save();for(let i=0;i<7;i++){const x=((i*173+t*(8+i*2))%(W+300))-150,y=(i*97)%H,q=ctx.createRadialGradient(x,y,10,x,y,140);q.addColorStop(0,'rgba(150,140,170,.10)');q.addColorStop(1,'rgba(150,140,170,0)');ctx.fillStyle=q;ctx.beginPath();ctx.ellipse(x,y,170,70,0,0,7);ctx.fill()}ctx.restore()}
 // монстр: темний упир/демон із палаючими очима
