@@ -13,20 +13,20 @@ const DF=SEL.d,CHP=SEL.c,LVL=SEL.l,N=num(CHP,LVL);D.sel=SEL;dirty=true;
 const S={state:'play',paused:false,gold:0,souls:0,hp:100,wave:N,left:0,spawnT:1,en:[],sh:[],fx:[],coins:[],cd:0,speed:1,over:0,t:0};
 function startWave(){S.left=mon(N,false,DF).count;S.spawnT=1}
 function spawn(){const a=Math.random()*Math.PI*2,boss=S.left===1&&isBoss(LVL),m=mon(N,boss,DF),hp=m.hp;
-  S.en.push({x:CX+Math.cos(a)*(W*.75),y:CY+Math.sin(a)*(H*.75),hp,max:hp,sp:boss?m.speed:rnd(.8,1.2)*m.speed,r:boss?22:11,boss,ph:Math.random()*6,fl:0,g:m.gold,dps:m.dps})}
+  S.en.push({x:CX+Math.cos(a)*(W*.75),y:CY+Math.sin(a)*(H*.75),hp,max:hp,sp:boss?m.speed:rnd(.8,1.2)*m.speed,r:boss?16:8,boss,ph:Math.random()*6,fl:0,g:m.gold,dps:m.dps})}
 function nearest(n){const R=val('range');return S.en.map(e=>[Math.hypot(e.x-CX,e.y-CY),e]).filter(([d,e])=>d<=R+e.r).sort((a,b)=>a[0]-b[0]).slice(0,n).map(a=>a[1])}
 function step(dt){
   if(S.state!=='play'||S.paused)return;S.t+=dt;
   if(S.left>0){S.spawnT-=dt;if(S.spawnT<=0){spawn();S.left--;S.spawnT=Math.max(.25,1.1-N*.01)}}
   else if(!S.en.length&&!S.coins.length)finish(true);
   S.cd-=dt;const tgs=nearest(pv(D,'targets'));
-  if(tgs.length&&S.cd<=0){S.cd=1/val('rate');const[tx,ty]=turretAt(CX,CY+44,CS);S.aim=Math.atan2(tgs[0].y-ty,tgs[0].x-tx);S.fire=1;for(const tg of tgs)S.sh.push({x:tx,y:ty,tg,v:480,tr:[]});S.fx.push({k:'muz',t:.12})}
+  if(tgs.length&&S.cd<=0){S.cd=1/val('rate');const[tx,ty]=turretAt(CX,CY+30,CS);S.aim=Math.atan2(tgs[0].y-ty,tgs[0].x-tx);S.fire=1;for(const tg of tgs)S.sh.push({x:tx,y:ty,tg,v:480,tr:[]});S.fx.push({k:'muz',t:.12})}
   S.fire=Math.max(0,(S.fire||0)-dt*4);
   for(const b of S.sh){if(!b.tg||b.tg.hp<=0){b.dead=1;continue}b.tr.push([b.x,b.y]);if(b.tr.length>8)b.tr.shift();const dx=b.tg.x-b.x,dy=b.tg.y-b.y,d=Math.hypot(dx,dy),m=b.v*dt;
     if(d<=m+b.tg.r){b.dead=1;b.tg.hp-=val('dmg');b.tg.fl=.1;S.fx.push({k:'num',x:b.tg.x,y:b.tg.y-10,t:.6,v:Math.round(val('dmg'))})}else{b.x+=dx/d*m;b.y+=dy/d*m}}
   S.sh=S.sh.filter(b=>!b.dead);
   for(const e of S.en){if(e.hp<=0)continue;e.fl-=dt;const dx=CX-e.x,dy=CY-e.y,d=Math.hypot(dx,dy);
-    if(d>34+e.r){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;e.ph+=dt*8}
+    if(d>50+e.r){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;e.ph+=dt*8}
     else{S.hp-=e.dps*dt/(1+pv(D,'def')*.1);e.ph+=dt*14}}
   for(const e of S.en)if(e.hp<=0){if(Math.random()<val('soulch')/100){const m=val('souls')/100,n=Math.floor(m)+(Math.random()<m%1?1:0);S.souls+=n;S.fx.push({k:'num',x:e.x,y:e.y-20,t:1.2,v:'👻+'+n})}
    for(let i=0;i<(e.boss?8:2);i++)S.coins.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),v:Math.max(1,Math.round(e.g/(e.boss?8:2))),t:0})}
@@ -45,14 +45,14 @@ function finish(win){S.state=win?'win':'lose';
   $('rtitle').textContent=win?'Перемога!':'Поразка';
   $('rbody').innerHTML=win?`<div class="rw"><span>🪙 Золото</span><b>+${S.gold}</b></div><div class="rw"><span>👻 Душі</span><b>+${S.souls}</b></div>`:'<p class="lose-t">Покращ башту та навички</p>';
   $('rnext').style.display=win&&NEXT?'':'none'}
-const CS=.62,FIELD=buildField(W,H);
+const CS=.4,FIELD=buildField(W,H);
 function draw(){
   ctx.clearRect(0,0,W,H);
   ctx.drawImage(FIELD,0,0);
   // радіус дальності
   ctx.setLineDash([10,8]);ctx.strokeStyle='rgba(200,60,60,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,val('range'),0,7);ctx.stroke();ctx.setLineDash([]);
   // вороги й замок сортуємо за y (глибина)
-  const GY=CY+44;
+  const GY=CY+30;
   const list=[...S.en.map(e=>[e.y+e.r,e]),[GY,null]].sort((p,q)=>p[0]-q[0]);
   for(const[,e]of list)e?drawMon(ctx,e,S.t):drawCastle(ctx,CX,GY,CS,S.t,S.aim??-1.57,S.fire||0);
   drawFog(ctx,S.t,W,H);
