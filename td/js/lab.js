@@ -2,7 +2,7 @@
 import {drawCastle,turretAt} from './castle.js';
 import {buildField,drawFog,drawMon,drawBolt} from './field.js';
 import {applyIcons} from './icons.js';
-import {castVolley,castWave,waveStep,drawWaveGround,drawWaveTop,waveShake} from './skills.js';
+import {castVolley,castWave,waveStep,drawWaveGround} from './skills.js';
 import {castBats,batsStep,drawBats,BATS} from './skill-bats.js';
 applyIcons();
 const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d'),RB=cv.getBoundingClientRect(),W=540,H=Math.max(420,Math.round(W*(RB.height||600)/(RB.width||540))),CX=W/2,CY=H/2,GY=CY+30,CS=.4,DPR=Math.min(2,devicePixelRatio||1);
@@ -25,12 +25,12 @@ function step(dt){S.t+=dt;
   for(const e of S.en){e.fl-=dt;const dx=CX-e.x,dy=CY-e.y,d=Math.hypot(dx,dy);if(d>50+e.r){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;e.ph+=dt*8}else e.ph+=dt*14}
   S.kills+=S.en.filter(e=>e.hp<=0).length;S.en=S.en.filter(e=>e.hp>0);
   for(const f of S.fx)f.t-=dt;S.fx=S.fx.filter(f=>f.t>0)}
-function draw(){const sh=S.waves.reduce((m,w)=>Math.max(m,waveShake(w)),0);ctx.save();ctx.translate(rnd(-sh,sh),rnd(-sh,sh));ctx.clearRect(-20,-20,W+40,H+40);ctx.drawImage(FIELD,0,0,W,H);
+function draw(){ctx.save();ctx.clearRect(0,0,W,H);ctx.drawImage(FIELD,0,0,W,H);
   ctx.setLineDash([10,8]);ctx.strokeStyle='rgba(200,60,60,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,P.range,0,7);ctx.stroke();ctx.setLineDash([]);
   for(const w of S.waves)drawWaveGround(ctx,w);
   const list=[...S.en.map(e=>[e.y+e.r,e]),[GY,null]].sort((p,q)=>p[0]-q[0]);
   for(const[,e]of list)e?drawMon(ctx,e,S.t):drawCastle(ctx,CX,GY,CS,S.t,S.aim,S.fire);
-  drawFog(ctx,S.t,W,H);for(const b of S.sh)if(!(b.del>0))drawBolt(ctx,b);for(const sw of S.swarms)drawBats(ctx,sw);for(const w of S.waves)drawWaveTop(ctx,w);
+  drawFog(ctx,S.t,W,H);for(const b of S.sh)if(!(b.del>0))drawBolt(ctx,b);for(const sw of S.swarms)drawBats(ctx,sw);
   ctx.font='bold 15px Georgia,serif';ctx.textAlign='center';for(const f of S.fx){ctx.globalAlpha=Math.min(1,f.t*3);ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle=f.c||'#f0d8a8';const y=f.y-(.6-f.t)*40;ctx.strokeText(f.v,f.x,y);ctx.fillText(f.v,f.x,y);ctx.globalAlpha=1}ctx.restore()}
 // навичка 1 — ударна хвиля (100% сили башти)
 $('sk1').onclick=()=>{S.waves.push(castWave(CX,CY,P.range,P.dmg));const b=$('sk1');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')};
