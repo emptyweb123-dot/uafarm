@@ -3,15 +3,18 @@
 export const STATS=[
   {id:'hp',name:"Здоров'я",icon:'heart',base:30,step:5,cost:30,max:1000,cur:'gold',fmt:v=>v},
   {id:'dmg',name:'Сила',icon:'sword',base:10,step:2,cost:30,max:1000,cur:'gold',fmt:v=>v},
-  {id:'rate',name:'Швидкість атаки',icon:'bolt',base:1,step:.01,cost:40,max:1000,cur:'gold',fmt:v=>v.toFixed(2)+' уд/с'},
+  {id:'rate',name:'Швидкість атаки',short:'Швидкість',icon:'bolt',base:1,step:.01,cost:40,max:1000,cur:'gold',fmt:v=>v.toFixed(2)+' уд/с'},
   {id:'def',name:'Захист',icon:'shield',base:5,step:1,cost:40,max:1000,cur:'gold',fmt:v=>v},
-  {id:'range',name:'Радіус атаки',icon:'target',base:150,step:.5,cost:40,max:1000,cur:'gold',fmt:v=>v}
+  {id:'range',name:'Радіус атаки',short:'Радіус',icon:'target',base:150,step:.5,cost:40,max:1000,cur:'gold',fmt:v=>v}
 ];
-export const TARGETS={id:'targets',name:'Кількість цілей',icon:'crowd',base:1,step:1,cost:200,max:9,cur:'gold',fmt:v=>v,shift:1};
+export const TARGETS={id:'targets',name:'Кількість цілей',short:'Цілі',icon:'crowd',base:1,step:1,cost:200,max:9,cur:'gold',fmt:v=>v,shift:1};
 export const GOLDUP={id:'goldmul',name:'Золото з монстрів',icon:'coin',base:100,step:5,max:100,cur:'souls',fmt:v=>v+'%'};
 export const SOULUP={id:'souls',name:'Душі з монстра',icon:'soul',base:100,step:2,max:100,cur:'souls',fmt:v=>v+'%'};
 export const SOULCH={id:'soulch',name:'Шанс дропа душ',icon:'luck',base:.5,step:.045,max:100,cur:'souls',fmt:v=>v.toFixed(2)+'%'};
-const ALL=[...STATS,TARGETS,GOLDUP,SOULUP,SOULCH],KEY='td_save';
+export const GOLD2={id:'gold2',name:'Шанс х2 золота',short:'Х2 золота',icon:'coins',base:.5,step:.045,max:100,cur:'souls',fmt:v=>v.toFixed(2)+'%'};
+export const CRIT={id:'crit',name:'Шанс критичного удару',short:'Шанс криту',icon:'crit',base:2,step:.43,max:100,cur:'souls',fmt:v=>v.toFixed(2)+'%'};
+export const CRITD={id:'critd',name:'Сила критичного удару',short:'Сила криту',icon:'critd',base:110,step:2.4,max:100,cur:'souls',fmt:v=>(Math.round(v*10)/10)+'%'};
+const ALL=[...STATS,TARGETS,GOLDUP,SOULUP,SOULCH,GOLD2,CRIT,CRITD],KEY='td_save';
 export function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
   d.gold=+d.gold||0;d.gems=+d.gems||0;d.souls=+d.souls||0;
   if(!d.prog){d.prog=[0,1,2,3].map(()=>Array(10).fill(0));if(d.done)d.prog[0][0]=Math.min(25,+d.done)}delete d.done;

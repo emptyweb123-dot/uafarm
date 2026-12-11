@@ -7,9 +7,9 @@ import {ic} from './icons.js';
 export function skillsPage(root,D,save,say,onChange){
   const eq=D.skills,unit=id=>SKILL[id].kind==='dur'?' с':'%';
   const fmtPow=id=>skPow(D,id)+unit(id);
-  function render(){
-    root.innerHTML=`<div class="panel sticky"><h2>Навички в бою</h2><div class="srow">${eq.map((id,i)=>`<div class="sslot${id?' has':''}" data-sl="${i}">${id?sic(id):ic('flame')}</div>`).join('')}</div><p class="shint">Натисни на навичку — покращення</p></div>
-    <div class="panel"><h2>Усі навички</h2>${SKILLS.map(s=>{const on=eq.includes(s.id);return `<div class="skc${on?' on':''}" data-sk="${s.id}">${sic(s.id)}<span><b>${s.name}</b><small>${s.desc(skPow(D,s.id))} · ${skCd(D,s.id)} с</small></span><em data-eq="${s.id}">${on?'Зняти':'Взяти'}</em></div>`}).join('')}</div>`;
+  function render(){const t=root.querySelector('.scr')?.scrollTop||0;
+    root.innerHTML=`<div class="fix"><div class="panel"><h2>Навички в бою</h2><div class="srow">${eq.map((id,i)=>`<div class="sslot${id?' has':''}" data-sl="${i}">${id?sic(id):ic('flame')}</div>`).join('')}</div><p class="shint">Натисни на навичку — покращення</p></div></div>
+    <div class="scr"><div class="panel"><h2>Усі навички</h2>${SKILLS.map(s=>{const on=eq.includes(s.id);return `<div class="skc${on?' on':''}" data-sk="${s.id}">${sic(s.id)}<span><b>${s.name}</b><small>${s.desc(skPow(D,s.id))} · ${skCd(D,s.id)} с</small></span><em data-eq="${s.id}">${on?'Зняти':'Взяти'}</em></div>`}).join('')}</div></div>`;root.querySelector('.scr').scrollTop=t;
     root.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sl;if(eq[i]){eq[i]=null;save(D);render()}});
     root.querySelectorAll('[data-eq]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();toggle(b.dataset.eq)});
     root.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>openUp(b.dataset.sk));

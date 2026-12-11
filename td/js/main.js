@@ -29,13 +29,14 @@ function step(dt){
   S.fire=Math.max(0,(S.fire||0)-dt*4);
   K.step(dt,D.auto);
   for(const b of S.sh){if(b.del>0){b.del-=dt;continue}if(!b.tg||b.tg.hp<=0){b.dead=1;continue}b.tr.push([b.x,b.y]);if(b.tr.length>8)b.tr.shift();const dx=b.tg.x-b.x,dy=b.tg.y-b.y,d=Math.hypot(dx,dy),m=b.v*dt;
-    if(d<=m+b.tg.r){b.dead=1;hurt(b.tg,b.dmg??val('dmg'),b.dmg!=null?'#ffb070':null)}else{b.x+=dx/d*m;b.y+=dy/d*m}}
+    if(d<=m+b.tg.r){b.dead=1;if(b.dmg!=null)hurt(b.tg,b.dmg,'#ffb070');else if(Math.random()<val('crit')/100)hurt(b.tg,val('dmg')*val('critd')/100,'#ffe040',1);else hurt(b.tg,val('dmg'))}else{b.x+=dx/d*m;b.y+=dy/d*m}}
   S.sh=S.sh.filter(b=>!b.dead);
   for(const e of S.en){if(e.hp<=0)continue;e.fl-=dt;if(K.frozen(e,dt))continue;const sp=e.sp*K.speedMul(e),dx=CX-e.x,dy=CY-e.y,d=Math.hypot(dx,dy);
     if(d>50+e.r){e.x+=dx/d*sp*dt;e.y+=dy/d*sp*dt;e.ph+=dt*8}
     else{S.hp-=e.dps*dt/(1+pv(D,'def')*.1);e.ph+=dt*14}}
   for(const e of S.en)if(e.hp<=0){if(Math.random()<val('soulch')/100){const m=val('souls')/100,n=Math.floor(m)+(Math.random()<m%1?1:0);S.souls+=n;S.fx.push({k:'num',x:e.x,y:e.y-20,t:1.2,v:'👻+'+n})}
-   for(let i=0;i<(e.boss?8:2);i++)S.coins.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),v:Math.max(1,Math.round(e.g/(e.boss?8:2))),t:0})}
+   const x2=Math.random()<val('gold2')/100?2:1;if(x2>1)S.fx.push({k:'num',x:e.x,y:e.y-24,t:1,v:'x2',c:'#ffd040',big:1});
+   for(let i=0;i<(e.boss?8:2);i++)S.coins.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),v:Math.max(1,Math.round(e.g/(e.boss?8:2)))*x2,t:0})}
   S.en=S.en.filter(e=>e.hp>0);
   for(const c of S.coins){c.t+=dt;if(c.t>.35){const dx=CX-c.x,dy=CY-c.y,d=Math.hypot(dx,dy),m=420*dt;if(d<=m+10){c.dead=1;const gv=Math.max(1,Math.round(c.v*val('goldmul')/100));S.gold+=gv}else{c.x+=dx/d*m;c.y+=dy/d*m}}}
   S.coins=S.coins.filter(c=>!c.dead);
@@ -53,7 +54,7 @@ function finish(win){S.state=win?'win':'lose';
   $('rnext').style.display=win&&NEXT?'':'none'}
 const CS=.4,FIELD=buildField(W,H,DPR);
 // шкода від башти й навичок (прокляття +50%) і лікування
-function hurt(e,d,c){d=Math.max(1,Math.floor(d*K.dmgMul(e)));e.hp-=d;e.fl=.12;S.fx.push({k:'num',x:e.x,y:e.y-12,t:.7,v:d,c:e.curse>0?'#d9a0ff':c})}
+function hurt(e,d,c,crit){d=Math.max(1,Math.floor(d*K.dmgMul(e)));e.hp-=d;e.fl=.12;S.fx.push({k:'num',x:e.x,y:e.y-12,t:crit?.9:.7,v:crit?d+'!':d,c:crit?c:e.curse>0?'#d9a0ff':c,big:crit})}
 function heal(h){const mx=val('hp'),r=Math.min(h,mx-S.hp);if(r>0)S.hp+=r;S.fx.push({k:'num',x:CX+rnd(-14,14),y:CY-40,t:.8,v:'+'+h,c:'#6fe07a'})}
 const K=makeSkills(D.skills,{CX,CY,GY:CY+30,CS,en:()=>S.en,range:()=>val('range'),dmg:()=>val('dmg'),hurt,heal,aim:(a,f)=>{S.aim=a;S.fire=Math.max(S.fire||0,f)},shots:b=>S.sh.push(...b)},D);
 function draw(){
@@ -71,7 +72,7 @@ function draw(){
   K.drawTop(ctx);
   for(const c of S.coins){ctx.fillStyle='#ffc233';ctx.strokeStyle='#201a2c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,6,0,7);ctx.fill();ctx.stroke()}
   ctx.font='bold 15px Georgia,serif';ctx.textAlign='center';
-  for(const f of S.fx)if(f.k==='num'){ctx.globalAlpha=Math.min(1,f.t*3);ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle=f.c||'#f0d8a8';ctx.strokeText(f.v,f.x,f.y-(.6-f.t)*40);ctx.fillText(f.v,f.x,f.y-(.6-f.t)*40);ctx.globalAlpha=1}
+  for(const f of S.fx)if(f.k==='num'){ctx.font=f.big?'bold 21px Georgia,serif':'bold 15px Georgia,serif';ctx.globalAlpha=Math.min(1,f.t*3);ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle=f.c||'#f0d8a8';ctx.strokeText(f.v,f.x,f.y-(.6-f.t)*40);ctx.fillText(f.v,f.x,f.y-(.6-f.t)*40);ctx.globalAlpha=1}
   if(false){ctx.fillStyle='rgba(20,10,30,.6)';ctx.fillRect(0,H/2-50,W,100);ctx.font='bold 44px sans-serif';ctx.lineWidth=7;ctx.strokeStyle='#201a2c';ctx.fillStyle='#ff6a6a';ctx.strokeText('ПОРАЗКА',CX,H/2);ctx.fillText('ПОРАЗКА',CX,H/2)}
 }
 function ui(){

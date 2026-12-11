@@ -1,5 +1,5 @@
 // Головний екран: нічна готична сцена (місяць, скеля із замком, мертвий ліс, туман) + сторінки меню
-import {STATS,TARGETS,GOLDUP,SOULUP,SOULCH,totalDone,load,save,val,cost,buy,maxed,level,maxLevel} from './save.js';
+import {STATS,TARGETS,GOLDUP,SOULUP,SOULCH,GOLD2,CRIT,CRITD,totalDone,load,save,val,cost,buy,maxed,level,maxLevel} from './save.js';
 import {skillsPage} from './menu-skills.js';
 import {drawCastle} from './castle.js';
 import {CH_NAMES} from './monsters.js';
@@ -44,10 +44,13 @@ requestAnimationFrame(castleLoop);
 function bar(){$('souls').textContent=D.souls;$('gold').textContent=D.gold;$('gems').textContent=D.gems}
 function upBtn(st){const c=cost(D,st.id),mx=maxed(D,st.id),can=!mx&&D[st.cur]>=c,v=val(D,st.id);
   return `<button class="upb" data-up="${st.id}" ${can?'':'disabled'}>${ic(st.icon)}<span>${st.name} <i>${level(D,st.id)}/${maxLevel(st.id)}</i><small>${mx?st.fmt(v)+' (максимум)':st.fmt(v)+' → '+st.fmt(Math.round((v+st.step)*1000)/1000)}</small></span><em>${mx?'MAX':ic(st.cur==='souls'?'soul':'coin')+c}</em></button>`}
+// зберегти прокрутку списку при перемальовуванні
+const keepScroll=root=>{const t=root.querySelector('.scr')?.scrollTop||0;return()=>{const s=root.querySelector('.scr');if(s)s.scrollTop=t}};
 function pages(){bar();
-  const st=[...STATS,TARGETS].map(s=>[s.icon,s.name,s.fmt(val(D,s.id))]);
-  $('p-tower').innerHTML=`<div class="panel"><h2>Замок</h2><div class="tcard"><canvas id="tc" width="360" height="460"></canvas><div class="stats">${st.map(a=>`<div><span>${ic(a[0])}${a[1]}</span><b>${a[2]}</b></div>`).join('')}</div></div></div><div class="panel"><h2>Покращення</h2>${[...STATS,TARGETS].map(upBtn).join('')}</div>`;
-  $('p-up').innerHTML=`<div class="panel"><h2>Темні дари</h2>${[GOLDUP,SOULUP,SOULCH].map(upBtn).join('')}</div>`;
+  const st=[...STATS,TARGETS,CRIT,CRITD,GOLD2].map(s=>[s.icon,s.short||s.name,s.fmt(val(D,s.id))]);
+  const keep=keepScroll($('p-tower'));
+  $('p-tower').innerHTML=`<div class="fix"><div class="panel"><h2>Замок</h2><div class="tcard"><canvas id="tc" width="360" height="460"></canvas><div class="stats">${st.map(a=>`<div><span>${ic(a[0])}${a[1]}</span><b>${a[2]}</b></div>`).join('')}</div></div></div></div><div class="scr"><div class="panel"><h2>Покращення</h2>${[...STATS,TARGETS].map(upBtn).join('')}</div></div>`;keep();
+  $('p-up').innerHTML=`<div class="panel"><h2>Темні дари</h2>${[GOLDUP,SOULUP,SOULCH,GOLD2,CRIT,CRITD].map(upBtn).join('')}</div>`;
   skillsPage($('p-skills'),D,save,say,bar);
   $('p-shop').innerHTML=`<div class="panel"><h2>Магазин</h2><div class="empty">Скоро</div></div>`;
   document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{if(buy(D,b.dataset.up))pages()})}
