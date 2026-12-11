@@ -1,6 +1,6 @@
 // Навичка «Пекельна блискавка»: з турелі б'є блискавка в найближчого монстра й перескакує
-// на наступних (до 8, стрибок до 110 px). Кожному — 120% сили башти.
-export const CHAIN={n:8,jump:110,hop:.06,life:.55,mult:1.2};
+// на наступних (до 8, стрибок до 110 px). Кожному — 100% сили башти.
+export const CHAIN={n:8,jump:110,hop:.06,life:.55,mult:1};
 
 export function castChain(tx,ty,enemies,inRange){
   const nodes=[],used=new Set();let px=tx,py=ty;

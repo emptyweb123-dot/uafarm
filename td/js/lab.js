@@ -59,9 +59,9 @@ $('sk4').onclick=()=>{const n=S.en.filter(inRange).sort((a,b)=>Math.hypot(a.x-CX
 $('sk5').onclick=()=>{const[tx,ty]=turretAt(CX,GY,CS);S.curses.push(castCurse(tx,ty,S.en.filter(inRange)));press('sk5')};
 // навичка 6 — кам'яний погляд (1 с монстри в радіусі — камінь)
 $('sk6').onclick=()=>{S.stones.push(castStone(CX,CY,P.range,S.en.filter(inRange)));press('sk6')};
-// навичка 7 — пекельний дощ (8 метеорів, вибух 120%)
+// навичка 7 — пекельний дощ (8 метеорів, вибух 100%)
 $('sk7').onclick=()=>{S.meteors.push(castMeteors());press('sk7')};
-// навичка 8 — пекельна блискавка (ланцюг до 8 монстрів, 120%)
+// навичка 8 — пекельна блискавка (ланцюг до 8 монстрів, 100%)
 $('sk8').onclick=()=>{const[tx,ty]=turretAt(CX,GY,CS),c=castChain(tx,ty,S.en,inRange);press('sk8');if(!c.nodes.length)return;S.aim=Math.atan2(c.nodes[0].y-ty,c.nodes[0].x-tx);S.fire=1;S.chains.push(c)};
 $('bhurt').onclick=()=>{S.hp=Math.floor(S.hpMax*.2)};
 // керування
