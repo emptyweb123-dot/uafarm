@@ -2,12 +2,13 @@
 import {drawCastle,turretAt} from './castle.js';
 import {buildField,drawFog,drawMon,drawBolt} from './field.js';
 import {applyIcons} from './icons.js';
+import {castWave,waveStep,drawWaveGround,drawWaveTop,waveShake} from './skills.js';
 applyIcons();
 const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d'),RB=cv.getBoundingClientRect(),W=540,H=Math.max(420,Math.round(W*(RB.height||600)/(RB.width||540))),CX=W/2,CY=H/2,GY=CY+30,CS=.4,DPR=Math.min(2,devicePixelRatio||1);
 cv.width=W*DPR;cv.height=H*DPR;ctx.scale(DPR,DPR);
 const FIELD=buildField(W,H,DPR),rnd=(a,b)=>a+Math.random()*(b-a);
 const P={rate:1,tg:1,dmg:10,auto:false,fire:true,slow:false,range:180};
-const S={t:0,en:[],sh:[],fx:[],cd:0,aim:-1.57,fire:0,kills:0,autoT:0};
+const S={t:0,en:[],sh:[],fx:[],waves:[],cd:0,aim:-1.57,fire:0,kills:0,autoT:0};
 function spawn(boss=false){const a=Math.random()*Math.PI*2,hp=boss?400:60;S.en.push({x:CX+Math.cos(a)*W*.7,y:CY+Math.sin(a)*H*.6,hp,max:hp,sp:boss?28:rnd(30,45),r:boss?16:8,boss,ph:Math.random()*6,fl:0})}
 function step(dt){S.t+=dt;
   if(P.auto){S.autoT-=dt;if(S.autoT<=0){spawn(Math.random()<.08);S.autoT=.6}}
@@ -17,15 +18,19 @@ function step(dt){S.t+=dt;
   for(const b of S.sh){if(b.tg.hp<=0){b.dead=1;continue}b.tr.push([b.x,b.y]);if(b.tr.length>8)b.tr.shift();const dx=b.tg.x-b.x,dy=b.tg.y-b.y,d=Math.hypot(dx,dy),m=b.v*dt;
     if(d<=m+b.tg.r){b.dead=1;b.tg.hp-=P.dmg;b.tg.fl=.1;S.fx.push({x:b.tg.x,y:b.tg.y-10,t:.6,v:P.dmg})}else{b.x+=dx/d*m;b.y+=dy/d*m}}
   S.sh=S.sh.filter(b=>!b.dead);
+  S.waves=S.waves.filter(w=>waveStep(w,dt,S.en,(e,d)=>{e.hp-=d;e.fl=.15;S.fx.push({x:e.x,y:e.y-12,t:.7,v:d,c:'#ff9a50'})}));
   for(const e of S.en){e.fl-=dt;const dx=CX-e.x,dy=CY-e.y,d=Math.hypot(dx,dy);if(d>50+e.r){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;e.ph+=dt*8}else e.ph+=dt*14}
   S.kills+=S.en.filter(e=>e.hp<=0).length;S.en=S.en.filter(e=>e.hp>0);
   for(const f of S.fx)f.t-=dt;S.fx=S.fx.filter(f=>f.t>0)}
-function draw(){ctx.clearRect(0,0,W,H);ctx.drawImage(FIELD,0,0,W,H);
+function draw(){const sh=S.waves.reduce((m,w)=>Math.max(m,waveShake(w)),0);ctx.save();ctx.translate(rnd(-sh,sh),rnd(-sh,sh));ctx.clearRect(-20,-20,W+40,H+40);ctx.drawImage(FIELD,0,0,W,H);
   ctx.setLineDash([10,8]);ctx.strokeStyle='rgba(200,60,60,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,P.range,0,7);ctx.stroke();ctx.setLineDash([]);
+  for(const w of S.waves)drawWaveGround(ctx,w);
   const list=[...S.en.map(e=>[e.y+e.r,e]),[GY,null]].sort((p,q)=>p[0]-q[0]);
   for(const[,e]of list)e?drawMon(ctx,e,S.t):drawCastle(ctx,CX,GY,CS,S.t,S.aim,S.fire);
-  drawFog(ctx,S.t,W,H);for(const b of S.sh)drawBolt(ctx,b);
-  ctx.font='bold 15px Georgia,serif';ctx.textAlign='center';for(const f of S.fx){ctx.globalAlpha=Math.min(1,f.t*3);ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#f0d8a8';const y=f.y-(.6-f.t)*40;ctx.strokeText(f.v,f.x,y);ctx.fillText(f.v,f.x,y);ctx.globalAlpha=1}}
+  drawFog(ctx,S.t,W,H);for(const w of S.waves)drawWaveTop(ctx,w);for(const b of S.sh)drawBolt(ctx,b);
+  ctx.font='bold 15px Georgia,serif';ctx.textAlign='center';for(const f of S.fx){ctx.globalAlpha=Math.min(1,f.t*3);ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle=f.c||'#f0d8a8';const y=f.y-(.6-f.t)*40;ctx.strokeText(f.v,f.x,y);ctx.fillText(f.v,f.x,y);ctx.globalAlpha=1}ctx.restore()}
+// навичка 1 — ударна хвиля (100% сили башти)
+$('sk1').onclick=()=>{S.waves.push(castWave(CX,CY,P.range,P.dmg));const b=$('sk1');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')};
 // керування
 $('b1').onclick=()=>spawn();$('b10').onclick=()=>{for(let i=0;i<10;i++)spawn()};$('bb').onclick=()=>spawn(true);$('bc').onclick=()=>{S.en=[];S.sh=[]};
 const tog=(id,k)=>{$(id).onclick=()=>{P[k]=!P[k];$(id).classList.toggle('on',P[k])}};tog('bauto','auto');tog('bfire','fire');tog('bslow','slow');
