@@ -5,22 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Рівень</title>
 <link rel="stylesheet" href="css/menu.css">
-<style>body{background:linear-gradient(#2c4a86,#1b1a3a)}.wrap{max-width:540px;margin:0 auto;padding:14px}.lv{text-align:center;margin:10px 0 14px;text-shadow:0 3px 0 #201a2c}.lv h1{font-size:40px}.lv div{font-size:22px;font-weight:bold;color:#ffd25a}.start{display:block;position:static;transform:none;width:100%;margin-top:6px}.back{display:inline-block;color:#fff;text-decoration:none;font-weight:bold;font-size:22px;background:#3d3b72;border:3px solid #201a2c;border-radius:14px;padding:6px 14px}.stats em{font-style:normal;color:#cfcbe6;font-size:13px}</style>
+<style>body{background:radial-gradient(circle at 50% 0,#3b4f8c,#1b1a3a 60%)}.wrap{max-width:540px;margin:0 auto;padding:10px}.lv{text-align:center;margin:2px 0 10px}.lv h1{font-size:38px;letter-spacing:3px;color:#ffe9a8;text-shadow:0 3px 0 #5a3a10,0 0 14px #ffb83088}.lv div{font-size:19px;font-weight:bold;color:#fff}.start{display:block;position:static;transform:none;width:100%;margin-top:4px}.start:active{transform:translateY(3px)}.back{display:inline-block;color:#fff;text-decoration:none;font-weight:bold;font-size:18px;background:linear-gradient(#524b7a,#2c2748);border:2px solid #d9b25a;border-radius:14px;padding:4px 14px}.cs{display:block;margin:0 auto -4px}body{overflow:auto}</style>
 </head>
 <body>
 <div class="wrap">
   <a class="back" href="index.html">←</a>
-  <div class="lv"><h1>Поля</h1><div>Рівень <span id="lvl">1</span></div></div>
+  <div class="lv"><h1>Поля</h1><div>Рівень <span id="lvl">1</span></div><canvas class="cs" id="cs" width="220" height="190"></canvas></div>
   <div class="panel"><h2>Монстри</h2><div class="stats" id="m"></div></div>
   <div class="panel" id="bossp"><h2>👹 Бос (кожна 5-та хвиля)</h2><div class="stats" id="b"></div></div>
   <a class="play start" href="game.html">Почати</a>
 </div>
 <script type="module">
+import {drawCastle} from './js/castle.js';
+const cs=document.getElementById('cs').getContext('2d');(function f(t){cs.clearRect(0,0,220,190);drawCastle(cs,110,178,.46,t/1000);requestAnimationFrame(f)})(0);
 import {mon,isBossWave,SOUL_CHANCE} from './js/monsters.js';
 let w=1;try{w=+localStorage.getItem('td_best')||1}catch(e){}
 document.getElementById('lvl').textContent=w;
-const row=m=>[["Здоров'я",m.hp],["Швидкість",m.speed],["Шкода башті",m.dps+"/с"],["Золото",m.gold],["Кількість",m.count]].map(a=>`<div><span>${a[0]}</span><b>${a[1]}</b></div>`).join('');
-document.getElementById('m').innerHTML=row(mon(w))+`<div><span>Шанс душі</span><b>${SOUL_CHANCE*100}%</b></div>`;
+const row=m=>[["❤️ Здоров'я",m.hp],["👟 Швидкість",m.speed],["⚔️ Шкода башті",m.dps+"/с"],["🪙 Золото",m.gold],["👥 Кількість",m.count]].map(a=>`<div><span>${a[0]}</span><b>${a[1]}</b></div>`).join('');
+document.getElementById('m').innerHTML=row(mon(w))+`<div><span>👻 Шанс душі</span><b>${SOUL_CHANCE*100}%</b></div>`;
 document.getElementById('b').innerHTML=row(mon(w,true));
 </script>
 </body>
