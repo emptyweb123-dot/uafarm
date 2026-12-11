@@ -18,7 +18,7 @@ canvas{display:block;border-radius:6px}
 <canvas id="c"></canvas>
 <script>
 {
-const W=1080,H=1920,OY=120,BW=1080,BH=860,DY=70,HOR=330,AX=150,AY=655+DY,OUT='#201a2c',FONT='"Trebuchet MS",system-ui,-apple-system,Roboto,sans-serif';
+const W=1080,H=1920,OY=120,BW=1080,BH=700,DY=-90,HOR=330,AX=150,AY=655+DY,OUT='#201a2c',FONT='"Trebuchet MS",system-ui,-apple-system,Roboto,sans-serif';
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let K=1,DPR=1;
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);K=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*K+'px';cv.style.height=H*K+'px';cv.width=Math.round(W*K*DPR);cv.height=Math.round(H*K*DPR);}
@@ -333,7 +333,7 @@ function drawHud(t){const y0=OY;T('Полигон лучника',540,y0+46,44,'
  RR(300,y0+80,780,y0+122,20,'rgba(32,26,44,.75)');
  const dps=S.dmgLog.reduce((s,d)=>s+d[1],0)/3;T('Урон/сек: '+fmt(dps)+'   Волна '+S.wave+'   Убито '+S.kills,540,y0+101,26,'#fff',1,0)}
 
-function drawSkills(t){const y=1060;ctx.fillStyle='#2d283e';ctx.fillRect(0,980,W,160);ctx.fillStyle='#ffc83c';ctx.fillRect(0,978,W,5);
+function drawSkills(t){const y=900;ctx.fillStyle='#2d283e';ctx.fillRect(0,820,W,160);ctx.fillStyle='#ffc83c';ctx.fillRect(0,818,W,5);
  SK.forEach((sk,i)=>{const x=108+i*216,a=t-(S.btnP[sk.id]??-9),press=a<.3?1-a/.3:0,r=70-press*8;
   if(press)E(x,y,r+22*press,r+22*press,rgb(mix([45,40,62],sk.col,press)));
   E(x,y,r,r,rgb(mix(sk.col,[60,50,80],.25)),OUT,5);E(x,y,r-8,r-8,null,rgb(mix(sk.col,[255,255,255],.5)),4);icon(sk.id,x,y,1.15);
@@ -343,12 +343,12 @@ function drawSkills(t){const y=1060;ctx.fillStyle='#2d283e';ctx.fillRect(0,980,W
 function bigBtn(x0,y0,x1,y1,c1,c2,p,dim){const d=p*9;x0+=d;x1-=d;y0+=d;y1-=d;RR(x0,y0+12,x1,y1+12,52,OUT);
  const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,rgb(mix(c1,[255,255,255],p*.4)));g.addColorStop(1,rgb(mix(c2,[255,255,255],p*.4)));
  RR(x0,y0,x1,y1,52,g,OUT,10);RR(x0+18,y0+16,x1-18,y0+(y1-y0)*.34,36,'rgba(255,255,255,.2)');if(dim)RR(x0,y0,x1,y1,52,'rgba(20,16,32,.5)')}
-function drawButtons(t){ctx.fillStyle='#28263c';ctx.fillRect(0,1140,W,780);
- const Y0=1190,Y1=1860,busy=alive().length>0,on=S.waves;
+function drawButtons(t){ctx.fillStyle='#28263c';ctx.fillRect(0,980,W,940);
+ const Y0=1030,Y1=1870,busy=alive().length>0,on=S.waves;
  let p=cl(1-(t-(S.btnP.fight??-9))/.3);bigBtn(35,Y0,525,Y1,[255,125,60],[210,50,40],busy?0:p,busy);
- icon('atk',280,Y0+215,busy?2.4:3);if(busy)T('ИДЁТ БОЙ…',280,Y0+480,60,'#d8d4e8',1,6);else T('БОЙ',280,Y0+480,112,'#fff',1,9);btn(35,Y0,525,Y1,()=>{S.btnP.fight=S.t;if(!alive().length)spawnWave()});
+ icon('atk',280,Y0+260,busy?2.4:3);if(busy)T('ИДЁТ БОЙ…',280,Y0+590,60,'#d8d4e8',1,6);else T('БОЙ',280,Y0+590,112,'#fff',1,9);btn(35,Y0,525,Y1,()=>{S.btnP.fight=S.t;if(!alive().length)spawnWave()});
  p=cl(1-(t-(S.btnP.auto??-9))/.3);bigBtn(555,Y0,1045,Y1,on?[90,215,115]:[125,120,165],on?[40,160,70]:[80,76,115],p,false);
- icon('auto',800,Y0+215,3);T('АВТОБОЙ',800,Y0+430,76,'#fff',1,7);T(on?'ВКЛ':'ВЫКЛ',800,Y0+545,52,on?'#e8ffe8':'#cfcbe6',1,5);
+ icon('auto',800,Y0+260,3);T('АВТОБОЙ',800,Y0+530,76,'#fff',1,7);T(on?'ВКЛ':'ВЫКЛ',800,Y0+680,52,on?'#e8ffe8':'#cfcbe6',1,5);
  btn(555,Y0,1045,Y1,()=>{S.btnP.auto=S.t;S.waves=S.auto=!S.waves;if(S.waves)S.spawnT=Math.min(S.spawnT,rnd(.3,.8))})}
 
 function render(t){ctx.setTransform(K*DPR,0,0,K*DPR,0,0);BTN.length=0;ctx.fillStyle='#1e1c2c';ctx.fillRect(0,0,W,H);
