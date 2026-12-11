@@ -14,7 +14,7 @@
 - js/skill-stone.js — Кам'яний погляд: монстри в радіусі 1 с — кам'яні статуї (не рухаються), розсипаються уламками (STONE)
 - js/skill-meteor.js — Пекельний дощ: 8 метеорів на монстрів у радіусі, вибух r34 по 100% (METEOR)
 - js/skill-chain.js — Пекельна блискавка: ланцюг від турелі до 8 монстрів (стрибок 110px), по 100% (CHAIN)
-- js/monsters.js — mon(n,boss,diff) (n=1..250), DIFFS, CH_NAMES, isBoss, num; SOUL_CHANCE (0.5%)
+- js/monsters.js — mon(n,boss,diff) (усі монстри ×POWER=1.1 до здоров'я і шкоди) (n=1..250), DIFFS, CH_NAMES, isBoss, num; SOUL_CHANCE (0.5%)
 - save.js: ще GOLDUP (золото з монстрів, +10%/рівень), SOULUP (душі з монстра), валюта souls; захист стартує з 5
 - js/castle.js — drawCastle(ctx,x,groundY,scale,t,aim,fire): готичний замок вампіра (буфер) + демонічна турель (роги, палаюче око дивиться на ціль), вогні вікон, кажани; turretAt() — точка вильоту снарядів
 - js/field.js — buildField (похмуре поле: мертві дерева, надгробки), drawFog, drawMon (рогаті демони з крилами), drawBolt (вогняний снаряд зі шлейфом)
