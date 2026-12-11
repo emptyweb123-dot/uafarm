@@ -1,31 +1,74 @@
-// Полігон для доробки персонажа: перегляд, масштаб, фон, анімація, кольори частин.
-import { archerSVG, ARCHER_DEFAULTS } from './art/archer.js';
+// Полігон лучника: сцена бою. Кнопка «Бій» запускає стрільбу по ворогу (слизь): стріли, урон, здоров'я, вбивства.
+import { archerSVG } from './art/archer.js';
+import { slimeSVG } from './art/slime.js';
+import { meadowSVG } from './art/meadow.js';
+import { CHARACTERS } from './data/characters.js';
 
-const COLORS = { skin: 'Шкіра', tunic: 'Туніка', hood: 'Каптур', pants: 'Штани', boots: 'Чоботи', belt: 'Пояс', bow: 'Лук', quiver: 'Сагайдак' };
-const cfg = { ...ARCHER_DEFAULTS, anim: 'idle', zoom: 1, bg: 'dungeon' };
-const stage = document.getElementById('stage'), controls = document.getElementById('controls'), out = document.getElementById('out');
+const ATK = CHARACTERS[0].stats.atk;   // урон за постріл (±10%)
+const ENEMY_HP = 100;
+const SHOT_MS = 1200;                   // інтервал пострілів
 
-function draw() {
-  stage.className = 'lab-stage bg-' + cfg.bg;
-  stage.innerHTML = `<div class="lab-fig" style="transform:scale(${cfg.zoom})">${archerSVG(cfg)}</div>`;
-  out.value = JSON.stringify(cfg, null, 1);
+const $ = (id) => document.getElementById(id);
+const scene = $('scene'), archer = $('archer'), enemyArt = $('enemyArt'), hpBar = $('hp'), fx = $('fx');
+$('bg').innerHTML = meadowSVG();
+archer.innerHTML = archerSVG({ anim: 'idle' });
+enemyArt.innerHTML = slimeSVG();
+$('dmg').textContent = ATK;
+
+let fighting = false, alive = true, hp = ENEMY_HP, kills = 0, timer = null;
+const archerSvg = () => archer.querySelector('svg');
+const rel = (r) => { const s = scene.getBoundingClientRect(); return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height }; };
+
+function flyArrow() {
+  const a = rel(archer.getBoundingClientRect()), e = rel(enemyArt.getBoundingClientRect());
+  const sx = a.x + a.w * 0.9, sy = a.y + a.h * 0.5 - 6;
+  const ex = e.x + e.w * 0.3, ey = e.y + e.h * 0.5 - 6;
+  const el = document.createElement('div');
+  el.className = 'arrow-fx';
+  el.innerHTML = '<svg viewBox="0 0 54 12" width="54" height="12"><line x1="2" y1="6" x2="44" y2="6" stroke="#e9dcb5" stroke-width="3" stroke-linecap="round"/><polygon points="42,1 54,6 42,11" fill="#cfd6e0" stroke="#667085"/><path d="M3 6 l-3 -4 M3 6 l-3 4" stroke="#e0453a" stroke-width="2"/></svg>';
+  fx.appendChild(el);
+  const mid = { x: (sx + ex) / 2, y: Math.min(sy, ey) - 26 };
+  const anim = el.animate([
+    { transform: `translate(${sx}px,${sy}px) rotate(-10deg)` },
+    { transform: `translate(${mid.x}px,${mid.y}px) rotate(0deg)`, offset: .5 },
+    { transform: `translate(${ex}px,${ey}px) rotate(12deg)` },
+  ], { duration: 380, easing: 'linear', fill: 'forwards' });
+  anim.onfinish = () => { el.remove(); hit(ex, ey); };
 }
 
-controls.innerHTML = `
-  <div class="lab-row"><span>Анімація</span><select id="anim"><option value="idle">Спокій</option><option value="attack">Постріл</option><option value="none">Без анімації</option></select></div>
-  <div class="lab-row"><span>Фон</span><select id="bg"><option value="dungeon">Підземелля</option><option value="grid">Сітка</option><option value="light">Світлий</option></select></div>
-  <div class="lab-row"><span>Масштаб</span><input type="range" id="zoom" min="0.5" max="1.6" step="0.05" value="1"></div>
-  ${Object.entries(COLORS).map(([k, l]) => `<div class="lab-row"><span>${l}</span><input type="color" data-color="${k}" value="${cfg[k]}"></div>`).join('')}
-  <button class="lab-btn alt" id="reset">Скинути кольори</button>`;
+function hit(x, y) {
+  if (!alive) return;
+  const dmg = Math.max(1, Math.round(ATK * (0.9 + Math.random() * 0.2)));
+  hp = Math.max(0, hp - dmg);
+  hpBar.style.width = (hp / ENEMY_HP * 100) + '%';
+  const n = document.createElement('div');
+  n.className = 'dmg-fx'; n.textContent = dmg;
+  n.style.setProperty('--x', (x - 6) + 'px'); n.style.setProperty('--y', (y - 40) + 'px');
+  fx.appendChild(n); setTimeout(() => n.remove(), 800);
+  enemyArt.classList.add('hit'); setTimeout(() => enemyArt.classList.remove('hit'), 110);
+  if (hp <= 0) die();
+}
 
-controls.querySelector('#anim').addEventListener('change', (e) => { cfg.anim = e.target.value; draw(); });
-controls.querySelector('#bg').addEventListener('change', (e) => { cfg.bg = e.target.value; draw(); });
-controls.querySelector('#zoom').addEventListener('input', (e) => { cfg.zoom = +e.target.value; draw(); });
-controls.querySelectorAll('[data-color]').forEach((i) => i.addEventListener('input', () => { cfg[i.dataset.color] = i.value; draw(); }));
-controls.querySelector('#reset').addEventListener('click', () => {
-  Object.assign(cfg, ARCHER_DEFAULTS);
-  controls.querySelectorAll('[data-color]').forEach((i) => { i.value = cfg[i.dataset.color]; });
-  draw();
+function die() {
+  alive = false; kills++; $('kills').textContent = kills;
+  enemyArt.classList.add('die');
+  setTimeout(() => {
+    hp = ENEMY_HP; hpBar.style.width = '100%';
+    enemyArt.classList.remove('die'); alive = true;
+  }, 700);
+}
+
+function shoot() {
+  if (!fighting || !alive) return;
+  const svg = archerSvg();
+  svg.classList.remove('shot'); void svg.getBoundingClientRect(); svg.classList.add('shot');
+  setTimeout(() => { if (fighting && alive) flyArrow(); }, 240);
+}
+
+$('fight').addEventListener('click', (e) => {
+  fighting = !fighting;
+  e.currentTarget.textContent = fighting ? '⏸ Стоп' : '⚔️ Бій';
+  e.currentTarget.classList.toggle('on', fighting);
+  clearInterval(timer);
+  if (fighting) { shoot(); timer = setInterval(shoot, SHOT_MS); }
 });
-document.getElementById('copy').addEventListener('click', () => { out.select(); navigator.clipboard?.writeText(out.value); });
-draw();
