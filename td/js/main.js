@@ -9,6 +9,7 @@ import {drawCastle,turretAt} from './castle.js';
 import {buildField,drawFog,drawMon,drawBolt} from './field.js';
 import {makeSkills} from './battle-skills.js';
 import {SKILL_CD} from './skill-list.js';
+import {sic} from './skill-icons.js';
 const D=load();let dirty=false;setInterval(()=>{if(dirty){save(D);dirty=false}},1000);addEventListener('pagehide',()=>save(D));
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -80,7 +81,7 @@ function ui(){
   const mx=val('hp');$('hpfill').style.width=Math.max(0,S.hp/mx*100)+'%';$('hptext').textContent=Math.max(0,Math.ceil(S.hp))+' / '+mx;
 }
 // слоти навичок
-const SK=[...document.querySelectorAll('.skills .sk')].map((el,i)=>{const s=K.SKILL[D.skills[i]];el.innerHTML=s?ic(s.icon)+'<i class="cdo"></i>':ic('flame');el.classList.toggle('has',!!s);
+const SK=[...document.querySelectorAll('.skills .sk')].map((el,i)=>{const s=K.SKILL[D.skills[i]];el.innerHTML=s?sic(s.id)+'<i class="cdo"></i>':ic('flame');el.classList.toggle('has',!!s);
   el.onclick=()=>{if(S.state==='play'&&!S.paused&&K.use(i)){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')}};return el.querySelector('.cdo')});
 const au=$('auto');const showAuto=()=>{au.textContent='АВТО: '+(D.auto?'ВКЛ':'ВИКЛ');au.classList.toggle('on',D.auto)};
 au.onclick=()=>{D.auto=!D.auto;dirty=true;showAuto()};showAuto();

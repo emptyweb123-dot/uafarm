@@ -30,3 +30,4 @@
 - js/skill-list.js — КАТАЛОГ навичок SKILLS (id, іконка, назва, опис), SKILL_CD=5 с; усі відкриті
 - js/battle-skills.js — makeSkills(D.skills, api): навички в бою — use(i), step(dt,auto), перезарядка, АВТО (сам тисне готові, коли є монстри в радіусі), frozen/speedMul/dmgMul (камінь/прокляття), drawGround/drawMonster/drawTop
 - Сторінка «Навички» (menu.js skillsPage): 5 слотів (тап — зняти) + список усіх 8 навичок (Взяти/Зняти); збереження D.skills (5 id або null)
+- js/skill-icons.js — sic(id): детальні кольорові SVG-іконки навичок (медальйон, градієнти, світіння); у меню, бою й полігоні

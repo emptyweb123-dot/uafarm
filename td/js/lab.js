@@ -9,7 +9,9 @@ import {castStone,stoneTick,stoneFx,drawStoneMon,drawStonePulse,drawChips} from 
 import {castMeteors,meteorStep,drawMeteorGround,drawMeteors} from './skill-meteor.js';
 import {castChain,chainStep,drawChain} from './skill-chain.js';
 import {castCurse,curseStep,drawCurseWisps,drawSigil,drawCurseAura,CURSE} from './skill-curse.js';
+import {sic} from './skill-icons.js';
 applyIcons();
+['wave','volley','bats','eye','curse','stone','meteor','chain'].forEach((id,i)=>{document.getElementById('sk'+(i+1)).innerHTML=sic(id)});
 const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d'),RB=cv.getBoundingClientRect(),W=540,H=Math.max(420,Math.round(W*(RB.height||600)/(RB.width||540))),CX=W/2,CY=H/2,GY=CY+30,CS=.4,DPR=Math.min(2,devicePixelRatio||1);
 cv.width=W*DPR;cv.height=H*DPR;ctx.scale(DPR,DPR);
 const FIELD=buildField(W,H,DPR),rnd=(a,b)=>a+Math.random()*(b-a);
