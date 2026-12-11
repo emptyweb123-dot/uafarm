@@ -219,8 +219,11 @@ function drawArcherRaw(t){const hurt=S.hurt&&t-S.hurt<.14,C=(c,a=1)=>rgb(hurt?mi
  let g=ctx.createLinearGradient(-50,-100,-10,-10);g.addColorStop(0,C([34,96,58]));g.addColorStop(1,C([22,70,44]));ctx.fillStyle=g;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=OUT;ctx.stroke();
  quad([-14,-90+br],[-34,-60],[-44+wind*.8,-20],C([50,125,75],.8),3);
  // back leg
- ctx.lineCap='round';L([[-9,-46],[-12,-24],[-11,-10]],C([70,55,42]),12);
- RR(-22,-17,-1,-2,4,C([74,46,28]),OUT,2.5);RR(-23,-5,1,1,2,C([45,30,22]));L([[-19,-15],[-4,-15]],C([120,80,48]),2);
+ // ноги: бёдра-колени-стопы, перенос веса, подъём пятки, пружина при выстреле
+ const sw=Math.sin(t*1.7)*1.8,bnd=pu*4+rec*3.5,lift=Math.pow(Math.max(0,Math.sin(t*1.15+1)),8)*5,hop=rec*1.5;
+ const bk=[-12-pu*3-sw*.5,-10-hop],bkn=[-15-bnd*.7+sw*.3,-28+bnd*.5],fk=[12+pu*2+sw*.5,-10-lift],fkn=[15+bnd*.9-sw*.2,-27+bnd*.6-lift*.3];
+ ctx.lineCap='round';L([[-9,-46+br*.5],bkn,bk],C([62,48,38]),12);L([[-9,-46+br*.5],bkn],C([78,60,46]),9);E(bkn[0],bkn[1],6,6,C([110,72,40]),OUT,2);
+ RR(bk[0]-11,-17-hop,bk[0]+10,-2-hop,4,C([74,46,28]),OUT,2.5);RR(bk[0]-12,-5-hop,bk[0]+13,1-hop,2,C([45,30,22]));L([[bk[0]-8,-15-hop],[bk[0]+7,-15-hop]],C([120,80,48]),2);
  // quiver on back
  ctx.save();ctx.translate(-20,-78+br);ctx.rotate(-.28);
  for(let i=0;i<4;i++){const ox=-7+i*5;L([[ox,-18],[ox-2,-40]],C([150,110,70]),2.5);P([[ox-2,-40],[ox-7,-50],[ox-6,-36]],C(i%2?[230,70,60]:[245,245,245]),OUT,1.2);P([[ox-2,-40],[ox+3,-50],[ox+2,-36]],C(i%2?[200,50,45]:[215,215,220]),OUT,1.2)}
@@ -228,9 +231,9 @@ function drawArcherRaw(t){const hurt=S.hurt&&t-S.hurt<.14,C=(c,a=1)=>rgb(hurt?mi
  L([[-12,4],[12,4]],C([90,52,28]),3);L([[-12,18],[12,18]],C([90,52,28]),3);for(let k=-6;k<=26;k+=6)E(-8,k,1,1,C([230,200,150]));
  ctx.restore();
  // front leg
- L([[8,-46],[11,-24],[12,-10]],C([82,64,48]),12);
- RR(1,-17,24,-2,4,C([88,55,32]),OUT,2.5);RR(0,-5,26,1,2,C([45,30,22]));L([[4,-15],[20,-15]],C([135,92,55]),2);
- for(const yy of[-13,-9])L([[8,yy],[15,yy]],C([210,180,140]),1.4);
+ L([[8,-46+br*.5],fkn,fk],C([82,64,48]),12);L([[8,-46+br*.5],fkn],C([98,76,56]),9);E(fkn[0],fkn[1],6.5,6.5,C([130,86,48]),OUT,2);
+ RR(fk[0]-11,-17-lift,fk[0]+12,-2-lift,4,C([88,55,32]),OUT,2.5);RR(fk[0]-12,-5-lift,fk[0]+14,1-lift*.2,2,C([45,30,22]));L([[fk[0]-8,-15-lift],[fk[0]+8,-15-lift]],C([135,92,55]),2);
+ for(const yy of[-13,-9])L([[fk[0]-4,yy-lift],[fk[0]+3,yy-lift]],C([210,180,140]),1.4);
  // torso / tunic
  ctx.beginPath();ctx.moveTo(-19,-100+br);ctx.lineTo(19,-100+br);ctx.lineTo(23,-48);ctx.lineTo(26,-36);ctx.lineTo(-24,-36);ctx.lineTo(-22,-48);ctx.closePath();
  g=ctx.createLinearGradient(-22,0,24,0);g.addColorStop(0,C([40,110,62]));g.addColorStop(.55,C([70,160,90]));g.addColorStop(1,C([58,140,78]));ctx.fillStyle=g;ctx.fill();ctx.lineWidth=3.5;ctx.strokeStyle=OUT;ctx.stroke();
@@ -277,9 +280,18 @@ function drawArcherRaw(t){const hurt=S.hurt&&t-S.hurt<.14,C=(c,a=1)=>rgb(hurt?mi
  // bow (recurve)
  const up=[[10,-7],[3-pull*4,-28],[-6-pull*9,-42],[-2-pull*12,-50]],dn=up.map(p=>[p[0],-p[1]]);
  for(const lb of[up,dn]){const q=lb.map(R);ctx.beginPath();ctx.moveTo(q[0][0],q[0][1]);ctx.bezierCurveTo(q[1][0],q[1][1],q[2][0],q[2][1],q[3][0],q[3][1]);ctx.lineCap='round';ctx.lineWidth=10;ctx.strokeStyle=OUT;ctx.stroke();ctx.lineWidth=6;ctx.strokeStyle=C([138,82,40]);ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle=C([200,140,80]);ctx.stroke()}
+ // позолоченная инкрустация вдоль плеч лука и шлифовка
+ for(const lb of[up,dn]){const q=lb.map(R);ctx.beginPath();ctx.moveTo(q[0][0],q[0][1]);ctx.bezierCurveTo(q[1][0],q[1][1],q[2][0],q[2][1],q[3][0],q[3][1]);ctx.lineWidth=1.4;ctx.strokeStyle=C([245,210,110]);ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);
+  const m=[(q[0][0]+q[1][0]*3+q[2][0]*3+q[3][0])/8,(q[0][1]+q[1][1]*3+q[2][1]*3+q[3][1])/8];E(m[0],m[1],2.4,2.4,C([235,195,80]),OUT,1)}
  const tu=R([-3-pull*12,-49]),td=R([-3-pull*12,49]);E(tu[0],tu[1],3.5,3.5,C([235,195,80]),OUT,1.5);E(td[0],td[1],3.5,3.5,C([235,195,80]),OUT,1.5);
  L([tu,nock,td],'rgba(245,245,240,.95)',1.6);
- const gA=R([10,-8]),gB=R([10,8]);L([gA,gB],C([70,40,22]),11);for(let k=-6;k<=6;k+=4){const p0=R([5,k]),p1=R([15,k+2]);L([p0,p1],C([120,80,45]),1.4)}
+ // рукоять-ризер: металлические накладки, кожаная обмотка, самоцвет, кисть
+ P([R([6,-20]),R([15,-15]),R([15,15]),R([6,20])],C([88,52,28]),OUT,2.5);P([R([8,-17]),R([13,-13]),R([13,13]),R([8,17])],C([165,108,58]));
+ for(const sgn of[-1,1])P([R([4,sgn*16]),R([17,sgn*13]),R([17,sgn*21]),R([4,sgn*23])],C([205,205,215]),OUT,1.8);
+ const gA=R([10,-8]),gB=R([10,8]);L([gA,gB],C([70,40,22]),11);for(let k=-7;k<=7;k+=3.5){const p0=R([4.5,k]),p1=R([15.5,k+2.2]);L([p0,p1],C([196,140,80]),1.6)}
+ L([R([5,-9]),R([5,9])],'rgba(255,255,255,.25)',1.3);
+ const gm=R([17,0]);E(gm[0],gm[1],4.2,4.2,C([220,50,60]),OUT,1.5);E(gm[0]-1,gm[1]-1.3,1.3,1.3,'#fff');
+ const tb=R([9,13]),tsw=Math.sin(t*3)*3+rec*6;L([tb,[tb[0]-3+tsw,tb[1]+14],[tb[0]-1+tsw*1.4,tb[1]+26]],C([230,70,60]),2.6);E(tb[0]-1+tsw*1.4,tb[1]+28,3.2,5,C([240,90,70]),OUT,1.4);
  // nocked arrow
  const ch=S.charge!==null&&t-S.charge>=0&&t-S.charge<.4;
  if(S.draw>.12){const tip=R([nockL[0]+62,0]),tail=nock;
@@ -303,17 +315,10 @@ function drawArcher(t){
  ctx.save();ctx.translate(AX,AY);const sg=ctx.createRadialGradient(8,2,2,8,2,62);sg.addColorStop(0,'rgba(15,40,15,.6)');sg.addColorStop(1,'rgba(15,40,15,0)');ctx.fillStyle=sg;ctx.beginPath();ctx.ellipse(8,2,62,15,0,0,TAU);ctx.fill();ctx.restore();
  AC.setTransform(1,0,0,1,0,0);AC.clearRect(0,0,440,440);ctx=AC;ctx.save();ctx.translate(OXc-AX,OYc-AY);drawArcherRaw(t);ctx.restore();ctx=main;
  const o=AC;o.save();o.setTransform(1,0,0,1,0,0);o.globalCompositeOperation='source-atop';
- let g=o.createLinearGradient(OXc+110,OYc-250,OXc-80,OYc);g.addColorStop(0,'rgba(255,238,170,.34)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(12,18,60,.42)');o.fillStyle=g;o.fillRect(0,0,440,440);
- g=o.createLinearGradient(OXc-70,0,OXc+40,0);g.addColorStop(0,'rgba(10,20,50,.3)');g.addColorStop(1,'rgba(10,20,50,0)');o.fillStyle=g;o.fillRect(0,0,440,440);
- g=o.createLinearGradient(0,OYc-60,0,OYc);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(10,25,10,.35)');o.fillStyle=g;o.fillRect(0,OYc-60,440,70);
+ let g=o.createLinearGradient(OXc+110,OYc-250,OXc-80,OYc);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(12,18,60,.14)');o.fillStyle=g;o.fillRect(0,0,440,440);
+ g=o.createLinearGradient(0,OYc-60,0,OYc);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(10,25,10,.2)');o.fillStyle=g;o.fillRect(0,OYc-60,440,70);
  o.restore();
- // контровой свет справа-сверху
- RC.setTransform(1,0,0,1,0,0);RC.globalCompositeOperation='source-over';RC.clearRect(0,0,440,440);RC.drawImage(AB,0,0);RC.globalCompositeOperation='destination-out';RC.drawImage(AB,-5,4);RC.globalCompositeOperation='source-in';RC.fillStyle='rgba(255,244,200,.62)';RC.fillRect(0,0,440,440);RC.globalCompositeOperation='source-over';
- AC.drawImage(RB,0,0);
  ctx.drawImage(AB,AX-OXc,AY-OYc);
- // вспышка и линии при отпускании тетивы
- if(rec>.35){const bx=AX+62,by=AY-110,k=(rec-.35)/.65;ctx.save();ctx.globalCompositeOperation='lighter';const rg2=ctx.createRadialGradient(bx,by,2,bx,by,70*k+10);rg2.addColorStop(0,`rgba(255,240,170,${.55*k})`);rg2.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=rg2;ctx.beginPath();ctx.arc(bx,by,70*k+10,0,TAU);ctx.fill();ctx.restore();
-  ctx.save();ctx.globalAlpha=k*.8;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.lineCap='round';for(let i=-2;i<=2;i++){const a=S.aim+i*.16,r0=40+(1-k)*50,r1=r0+40*k;ctx.beginPath();ctx.moveTo(bx+Math.cos(a)*r0,by+Math.sin(a)*r0);ctx.lineTo(bx+Math.cos(a)*r1,by+Math.sin(a)*r1);ctx.stroke()}ctx.restore()}
  // hp bar
  RR(AX-48,AY-205,AX+48,AY-192,6,OUT);RR(AX-45,AY-202,AX-45+90*cl(S.hp/UP[3].val),AY-195,4,'#5adc5a')}
 
