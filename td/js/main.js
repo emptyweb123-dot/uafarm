@@ -1,21 +1,22 @@
 // Оборона башти: дуже простий прототип (башта в центрі, вороги йдуть з усіх боків)
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,CX=W/2,CY=H/2;
-import {load,save,val as pv} from './save.js';
-import {mon,isBossWave,SOUL_CHANCE} from './monsters.js';
+import {load,save,val as pv,fixSel,nextOf} from './save.js';
+import {mon,isBoss,num,SOUL_CHANCE,PER} from './monsters.js';
 import {drawCastle} from './castle.js';
 const D=load();let dirty=false;setInterval(()=>{if(dirty){save(D);dirty=false}},1000);addEventListener('pagehide',()=>save(D));
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const val=id=>pv(D,id);
-const LV=Math.max(1,Math.min(D.done+1,+new URLSearchParams(location.search).get('lvl')||D.sel));D.sel=LV;dirty=true;
-const S={state:'play',paused:false,gold:0,souls:0,hp:100,wave:LV,left:0,spawnT:1,en:[],sh:[],fx:[],coins:[],cd:0,speed:1,over:0,t:0};
-function startWave(){S.left=mon(S.wave).count;S.spawnT=1}
-function spawn(){const a=Math.random()*Math.PI*2,boss=S.left===1&&isBossWave(S.wave),m=mon(S.wave,boss),hp=m.hp;
-  S.en.push({x:CX+Math.cos(a)*(W*.75),y:CY+Math.sin(a)*(H*.75),hp,max:hp,sp:boss?m.speed:rnd(28,42)+S.wave,r:boss?22:11,boss,ph:Math.random()*6,fl:0,g:m.gold,dps:m.dps})}
+const q=new URLSearchParams(location.search),SEL=q.has('d')?fixSel(D,q.get('d'),q.get('c'),q.get('l')):fixSel(D,D.sel.d,D.sel.c,D.sel.l);
+const DF=SEL.d,CHP=SEL.c,LVL=SEL.l,N=num(CHP,LVL);D.sel=SEL;dirty=true;
+const S={state:'play',paused:false,gold:0,souls:0,hp:100,wave:N,left:0,spawnT:1,en:[],sh:[],fx:[],coins:[],cd:0,speed:1,over:0,t:0};
+function startWave(){S.left=mon(N,false,DF).count;S.spawnT=1}
+function spawn(){const a=Math.random()*Math.PI*2,boss=S.left===1&&isBoss(LVL),m=mon(N,boss,DF),hp=m.hp;
+  S.en.push({x:CX+Math.cos(a)*(W*.75),y:CY+Math.sin(a)*(H*.75),hp,max:hp,sp:boss?m.speed:rnd(.8,1.2)*m.speed,r:boss?22:11,boss,ph:Math.random()*6,fl:0,g:m.gold,dps:m.dps})}
 function nearest(n){const R=val('range');return S.en.map(e=>[Math.hypot(e.x-CX,e.y-CY),e]).filter(([d,e])=>d<=R+e.r).sort((a,b)=>a[0]-b[0]).slice(0,n).map(a=>a[1])}
 function step(dt){
   if(S.state!=='play'||S.paused)return;S.t+=dt;
-  if(S.left>0){S.spawnT-=dt;if(S.spawnT<=0){spawn();S.left--;S.spawnT=Math.max(.3,1.1-S.wave*.03)}}
+  if(S.left>0){S.spawnT-=dt;if(S.spawnT<=0){spawn();S.left--;S.spawnT=Math.max(.25,1.1-N*.01)}}
   else if(!S.en.length&&!S.coins.length)finish(true);
   S.cd-=dt;const tgs=nearest(pv(D,'targets'));
   if(tgs.length&&S.cd<=0){S.cd=1/val('rate');for(const tg of tgs)S.sh.push({x:CX,y:CY-60,tg,v:520});S.fx.push({k:'muz',t:.12})}
@@ -34,12 +35,14 @@ function step(dt){
   if(S.hp<=0)finish(false);
 }
 // завершення рівня: нагорода видається тільки за перемогу
+let NEXT=null;
 function finish(win){S.state=win?'win':'lose';
-  if(win){D.gold+=S.gold;D.souls+=S.souls;D.done=Math.max(D.done,LV);D.sel=LV+1;save(D);dirty=false}
-  $('res').className='modal show '+(win?'win':'lose');
+  if(win){D.prog[DF][CHP]=Math.max(D.prog[DF][CHP],LVL);NEXT=nextOf(D,DF,CHP,LVL)}
+  if(win){D.gold+=S.gold;D.souls+=S.souls;D.prog[DF][CHP]=Math.max(D.prog[DF][CHP],LVL);D.sel=NEXT||SEL;save(D);dirty=false}
+  $('res').className='modal '+(win?'win':'lose');$('res').style.display='flex';
   $('rtitle').textContent=win?'Перемога!':'Поразка';
   $('rbody').innerHTML=win?`<div class="rw"><span>🪙 Золото</span><b>+${S.gold}</b></div><div class="rw"><span>👻 Душі</span><b>+${S.souls}</b></div>`:'<p class="lose-t">Покращ башту та навички</p>';
-  $('rnext').style.display=win?'':'none'}
+  $('rnext').style.display=win&&NEXT?'':'none'}
 function drawMon(e){const b=Math.sin(e.ph)*2,r=e.r,x=e.x,y=e.y+b,hit=e.fl>0,body=e.boss?['#c27af0','#7a2fb0','#3d1660']:['#ff8f6a','#d24a36','#7a1f22'];
   ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,e.y+r*.85,r*1.05,r*.4,0,0,7);ctx.fill();
   ctx.strokeStyle='#1d1626';ctx.lineWidth=3;ctx.lineJoin='round';
@@ -71,7 +74,7 @@ function draw(){
   if(false){ctx.fillStyle='rgba(20,10,30,.6)';ctx.fillRect(0,H/2-50,W,100);ctx.font='bold 44px sans-serif';ctx.lineWidth=7;ctx.strokeStyle='#201a2c';ctx.fillStyle='#ff6a6a';ctx.strokeText('ПОРАЗКА',CX,H/2);ctx.fillText('ПОРАЗКА',CX,H/2)}
 }
 function ui(){
-  $('wave').textContent='Рівень '+LV;$('gold').textContent='🪙 '+Math.floor(S.gold)+'  👻 '+S.souls;
+  $('wave').textContent='Гл.'+(CHP+1)+' · Рівень '+LVL;$('gold').textContent='🪙 '+Math.floor(S.gold)+'  👻 '+S.souls;
   const mx=val('hp');$('hpfill').style.width=Math.max(0,S.hp/mx*100)+'%';$('hptext').textContent=Math.max(0,Math.ceil(S.hp))+' / '+mx;
 }
 const au=$('auto');const showAuto=()=>{au.textContent='АВТО: '+(D.auto?'ВКЛ':'ВИКЛ');au.classList.toggle('on',D.auto)};
@@ -79,13 +82,13 @@ au.onclick=()=>{D.auto=!D.auto;dirty=true;showAuto()};showAuto();
 $('speed').onclick=()=>{S.speed=S.speed===1?2:1;$('speed').textContent='x'+S.speed};
 S.hp=val('hp');startWave();
 // меню (шестерня): пауза та завершення рівня
-const open=id=>$(id).classList.add('show'),close=id=>$(id).classList.remove('show');
+const open=id=>$(id).style.display='flex',close=id=>$(id).style.display='none';
 $('gear').onclick=()=>open('menu');$('mclose').onclick=()=>close('menu');
-$('mpause').onclick=()=>{S.paused=!S.paused;$('mpause').textContent=S.paused?'▶ Продовжити':'⏸ Пауза';$('pz').style.display=S.paused?'':'none';close('menu')};
+$('mpause').onclick=()=>{S.paused=!S.paused;$('mpause').textContent=S.paused?'▶ Продовжити':'⏸ Пауза';$('pz').style.display=S.paused?'block':'none';close('menu')};
 $('mquit').onclick=()=>{close('menu');open('warn')};
 $('wstay').onclick=()=>close('warn');
 $('wleave').onclick=()=>{S.state='quit';location.href='level.html'};
-$('rnext').onclick=()=>{location.href='game.html?lvl='+(LV+1)};
+$('rnext').onclick=()=>{location.href=`game.html?d=${NEXT.d}&c=${NEXT.c}&l=${NEXT.l}`};
 $('rback').onclick=()=>{location.href='level.html'};
 let last=performance.now();
 (function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;for(let i=0;i<S.speed;i++)step(dt);draw();ui();requestAnimationFrame(loop)})(last);

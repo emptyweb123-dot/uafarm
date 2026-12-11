@@ -18,9 +18,9 @@ for(let i=0;i<14;i++)pine(r()<.5?r()*130:420+r()*130,640+r()*260,.7+r()*.9,'#2b5
 for(let i=0;i<160;i++){const x=r()*W,y=620+r()*340;g.strokeStyle='rgba(30,50,15,.5)';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x-4,y-12);g.stroke()}
 g.fillStyle=lg(700,H,[[0,'rgba(10,8,12,0)'],[1,'rgba(10,8,12,.8)']]);g.fillRect(0,700,W,H-700);
 g.fillStyle=lg(0,160,[[0,'rgba(10,10,30,.55)'],[1,'rgba(10,10,30,0)']]);g.fillRect(0,0,W,160);
-import {STATS,TARGETS,GOLDUP,SOULUP,load,val,cost,buy} from './save.js';
+import {STATS,TARGETS,GOLDUP,SOULUP,totalDone,load,val,cost,buy} from './save.js';
 const D=load(),$=id=>document.getElementById(id);
-$('best').textContent=D.done;
+$('best').textContent=totalDone(D);
 const toast=$('toast');let tm;
 const say=t=>{toast.textContent=t;toast.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>toast.classList.remove('show'),1000)};
 document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>say('Скоро!'));
