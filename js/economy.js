@@ -143,10 +143,11 @@ export function sellStock(state, id, units) {
 // ---- Нерухомість: 1 крок = 0,01%; «сума» = ціна без відсотка ----
 export const findRealty = (id) => REALTY.find((o) => o.id === id);
 export const realtyBase = (o, units) => (o.price / STOCK_UNITS) * units;                 // сума без відсотка
-export const realtyBuyCost = (o, units) => Math.round(realtyBase(o, units) * (1 + REALTY_BUY_FEE)); // з відсотком 25%
-export const realtyExpenses = (base) => Math.floor(base * REALTY_EXPENSE_RATE + 1e-9);   // витрати 85%
-export const realtyMonthlyNet = (base) => Math.floor(base * REALTY_NET_RATE + 1e-9);     // чистий дохід/міс 15%
-export const realtySellGain = (o, units) => Math.floor(realtyBase(o, units) * (1 - REALTY_SELL_TAX) + 1e-9);
+const pc = (r) => Math.round(r * 100);   // відсотки цілими: точніше на великих сумах
+export const realtyBuyCost = (o, units) => Math.round(realtyBase(o, units) * (100 + pc(REALTY_BUY_FEE)) / 100); // з відсотком 25%
+export const realtyExpenses = (base) => Math.floor(base * pc(REALTY_EXPENSE_RATE) / 100);   // витрати 85%
+export const realtyMonthlyNet = (base) => Math.floor(base * pc(REALTY_NET_RATE) / 100);     // чистий дохід/міс 15%
+export const realtySellGain = (o, units) => Math.floor(realtyBase(o, units) * (100 - pc(REALTY_SELL_TAX)) / 100);
 export const realtyOwned = (state, id) => state.realty.holdings[id] || 0;
 
 export function realtyValue(state) {
@@ -155,7 +156,7 @@ export function realtyValue(state) {
   return sum;
 }
 // Дохід за добу = чистий дохід за місяць / 30.
-export const realtyDailyIncome = (state) => Math.floor(realtyValue(state) * REALTY_NET_RATE / REALTY_MONTH_DAYS + 1e-9);
+export const realtyDailyIncome = (state) => Math.floor(realtyValue(state) * pc(REALTY_NET_RATE) / (100 * REALTY_MONTH_DAYS));
 const syncIncome = (state) => { state.incomePerDay = realtyDailyIncome(state); };
 
 export function buyRealty(state, id, units, now) {

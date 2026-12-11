@@ -114,38 +114,49 @@ test('акції: продаж з податком 20%', () => {
   assert.equal(s.stocks.holdings.test, undefined);
 });
 
-test('нерухомість: 1% України = 800 млрд, з відсотком 25% = 1 трлн', () => {
-  const s = mk({ money: 2e12 });
+test('нерухомість: 1% України = 9 квадрлн, з відсотком 25% = 11,25 квадрлн', () => {
+  const s = mk({ money: 2e17 });
   assert.ok(eco.buyRealty(s, 'ukraine', 100, 0).ok);
-  assert.equal(s.money, 2e12 - 1e12);
+  assert.equal(s.money, 2e17 - 11_250_000_000_000_000);
   assert.equal(eco.realtyExpenses(800e9), 680e9);
   assert.equal(eco.realtyMonthlyNet(800e9), 120e9);
 });
 test('нерухомість: дохід за добу = 15%/30, синхронізується в incomePerDay і виплачується', () => {
-  const s = mk({ money: 2e12 });
+  const s = mk({ money: 2e17 });
   eco.buyRealty(s, 'ukraine', 100, 0);
-  assert.equal(s.incomePerDay, 4_000_000_000);
+  assert.equal(s.incomePerDay, 45_000_000_000_000);
   const m = s.money;
   eco.tickState(s, 2 * DAY_MS);
-  assert.equal(s.money, m + 8_000_000_000);
+  assert.equal(s.money, m + 90_000_000_000_000);
 });
 test('нерухомість: продаж з податком 20%, без грошей/понад 100% — відмова', () => {
-  const s = mk({ money: 2e12 });
+  const s = mk({ money: 2e17 });
   eco.buyRealty(s, 'ukraine', 100, 0);
   const m = s.money;
   assert.ok(eco.sellRealty(s, 'ukraine', 100).ok);
-  assert.equal(s.money, m + 640e9);
+  assert.equal(s.money, m + 7_200_000_000_000_000);
   assert.equal(s.incomePerDay, 0);
   assert.equal(eco.buyRealty(mk({ money: 1 }), 'ukraine', 1, 0).ok, false);
-  assert.equal(eco.buyRealty(mk({ money: 1e15 }), 'ukraine', 10001, 0).ok, false);
+  assert.equal(eco.buyRealty(mk({ money: 1e19 }), 'ukraine', 10001, 0).ok, false);
 });
 
-test('нерухомість: 27 областей/міст, сума цін = 80 трлн, ціни кратні 10 000', () => {
+test('нерухомість: 27 областей/міст, сума цін = 900 квадрлн, кожна від 20 до 100, ціни кратні 10 000', () => {
   const regions = REALTY.filter((o) => o.id !== 'ukraine');
   assert.equal(regions.length, 27);
-  assert.equal(regions.reduce((a, o) => a + o.price, 0), 80_000_000_000_000);
+  assert.ok(Math.abs(regions.reduce((a, o) => a + o.price, 0) - 900e15) < 1e6);  // з точністю до похибки чисел
   assert.ok(REALTY.every((o) => o.price % 10000 === 0));
+  assert.ok(regions.every((o) => o.price >= 20e15 && o.price <= 100e15));
   assert.equal(new Set(REALTY.map((o) => o.id)).size, 28);
+});
+
+test('міграція v1→v2: +10 000 000 ₴ один раз', () => {
+  globalThis.localStorage = { d: {}, setItem(k, v) { this.d[k] = v; }, getItem(k) { return this.d[k] ?? null; } };
+  return import('../js/state.js').then((m) => {
+    localStorage.setItem(m.SAVE_KEY, JSON.stringify({ version: 1, money: 500 }));
+    assert.equal(m.loadState().money, 10_000_500);
+    assert.equal(m.loadState().money, 10_000_500);
+    assert.equal(m.newState().money, 10_100_000);
+  });
 });
 
 console.log(`\nПройшло: ${passed}`);

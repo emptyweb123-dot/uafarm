@@ -5,12 +5,14 @@ export const REALTY_NET_RATE = 0.15;      // чистий дохід за міс
 export const REALTY_MONTH_DAYS = 30;      // виплата щодоби = місячний дохід / 30
 export const REALTY_SELL_TAX = 0.20;      // податок при продажу, як в акцій
 
-const COUNTRY_PRICE = 80_000_000_000_000;
+const QUADR = 1e15;                              // квадрильйон
+const COUNTRY_PRICE = 900 * QUADR;
+const REGION_MIN = 20 * QUADR, REGION_MAX = 100 * QUADR;
 
 export const COUNTRY = { id: 'ukraine', name: 'Україна', icon: '🇺🇦', color: '#1d6fd6', price: COUNTRY_PRICE,
   desc: 'Уся країна: землі, міста, дороги та заводи під вашим управлінням.' };
 
-// Області та міста: [id, назва, іконка, колір, вага]. Ціна області ~ вага від 80 трлн; сума всіх областей = ціна країни.
+// Області та міста: [id, назва, іконка, колір, вага]. Ціна 20–100 квадрильйонів за вагою; сума всіх областей = ціна країни (900 квадрильйонів).
 const REGIONS = [
   ['kyiv', 'м. Київ', '🏛️', '#ab2a2a', 14],
   ['dnipro', 'Дніпропетровська область', '🏭', '#2a50ab', 9],
@@ -41,13 +43,19 @@ const REGIONS = [
   ['sevastopol', 'м. Севастополь', '🌊', '#ab5f2a', 1],
 ];
 
+// Ціна регіону: від 20 до 100 квадрильйонів за вагою; степінь підбирається так, щоб сума цін = ціні країни.
 function buildRegions() {
-  const total = REGIONS.reduce((a, r) => a + r[4], 0);
-  const list = REGIONS.map(([id, name, icon, color, w]) => ({
-    id, name, icon, color, price: Math.round((COUNTRY_PRICE * w / total) / 1e4) * 1e4,
+  const ws = REGIONS.map((r) => r[4]), wMin = Math.min(...ws), wMax = Math.max(...ws);
+  const prices = (g) => ws.map((w) => REGION_MIN + (REGION_MAX - REGION_MIN) * ((w - wMin) / (wMax - wMin)) ** g);
+  const sum = (g) => prices(g).reduce((a, x) => a + x, 0);
+  let lo = 0.1, hi = 20;
+  for (let i = 0; i < 80; i++) { const mid = (lo + hi) / 2; if (sum(mid) > COUNTRY_PRICE) lo = mid; else hi = mid; }
+  const p = prices((lo + hi) / 2);
+  const list = REGIONS.map(([id, name, icon, color], i) => ({
+    id, name, icon, color, price: Math.round(p[i] / 1e4) * 1e4,
     desc: `${name}: ваша частка землі, міст і бізнесу в цьому регіоні.`,
   }));
-  list[0].price += COUNTRY_PRICE - list.reduce((a, r) => a + r.price, 0);  // точна сума = 80 трлн
+  list[1].price += Math.round((COUNTRY_PRICE - list.reduce((a, r) => a + r.price, 0)) / 1e4) * 1e4;  // сума ≈ ціна країни
   return list;
 }
 

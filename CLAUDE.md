@@ -9,11 +9,11 @@
 - css/base.css — reset, змінні, шрифти
 - css/ui.css — екрани, картки, кнопки
 - js/main.js — запуск, зв'язування модулів
-- js/state.js — newState() {name, money (старт 100 000), incomePerDay, loan, termDeposit, flexDeposit, metals{silver,gold}, realty{holdings,nextPayoutAt}, stocks{holdings,nextPayoutAt}}; incomePerDay = дохід від нерухомості (syncIncome), loadState(), saveState(); SAVE_KEY, SAVE_VERSION
+- js/state.js — newState() {name, money (старт 10 100 000), incomePerDay, loan, termDeposit, flexDeposit, metals{silver,gold}, realty{holdings,nextPayoutAt}, stocks{holdings,nextPayoutAt}}; incomePerDay = дохід від нерухомості (syncIncome), loadState(), saveState(); SAVE_KEY, SAVE_VERSION
 - js/format.js — formatMoney() («1 234 ₴»), formatDuration()
 - js/data/bank.js — константи банку та часу (DAY_MS, ставки, ліміти)
 - js/data/stocks.js — STOCKS (36 компаній; 0,01% ≥ 50 000 ₴), ставки/податок
-- js/data/realty.js — REALTY (Україна 80 трлн + 27 областей/міст, сума цін областей = 80 трлн), ставки: комісія 25%, витрати 85%, дохід 15%/міс, податок продажу 20%
+- js/data/realty.js — REALTY (Україна 900 квадрлн + 27 областей/міст по 20–100 квадрлн, сума ≈ 900 квадрлн), ставки: комісія 25%, витрати 85%, дохід 15%/міс, податок продажу 20%
 - js/data/metals.js — METALS: срібло 1000 ₴/г, золото 1 000 000 ₴/г (курс постійний)
 - js/ui/main-screen.js — renderMainScreen(): шапка + ⚙, нижнє меню (MENU: Головна, Нерухомість, Банк, Інвестиції, Магазин), refreshScreen(), перемикання екранів, заголовок екрана в рамці (title)
 - js/ui/home.js — renderHome(): заголовок «Мій кабінет», рамки золота/срібла (г), карта гравця (аватар, ім'я, баланс, дохід за добу) + картка «Мої акції» (сума, дохід за квартал/добу)
@@ -45,6 +45,7 @@
 - Час: 1 ігрова доба = 60 хв реального часу (DAY_MS), «місяць» = 30 діб. Час зберігається як timestamp (Date.now()), тому нарахування працюють і поки гру закрито.
 - Гроші: цілі гривні (відсотки округлюються вниз), гривні, формат «1 234 ₴» через formatMoney() (js/format.js).
 - localStorage ключ: `uafarm_save` (js/state.js). Структура збереження має поле `version`.
+- Версія збереження зараз 2 (migrate() у state.js: v1→v2 дає +10 000 000 ₴ один раз).
 - Змінюєш структуру збереження — пиши **міграцію**, не скидай прогрес гравців.
 
 ## Правила економії токенів

@@ -12,7 +12,7 @@ export function formatDuration(ms) {
 
 // Коротко: «6 млн ₴», «3 трлн ₴».
 export function formatShort(n) {
-  const units = [[1e12, 'трлн'], [1e9, 'млрд'], [1e6, 'млн']];
+  const units = [[1e15, 'квадрлн'], [1e12, 'трлн'], [1e9, 'млрд'], [1e6, 'млн']];
   for (const [v, name] of units) {
     if (n >= v) return `${+(n / v).toFixed(1)} ${name} ₴`.replace('.', ',');
   }
