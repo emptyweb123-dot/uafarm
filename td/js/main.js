@@ -7,6 +7,8 @@ import {load,save,val as pv,fixSel,nextOf} from './save.js';
 import {mon,isBoss,num,PER} from './monsters.js';
 import {drawCastle,turretAt} from './castle.js';
 import {buildField,drawFog,drawMon,drawBolt} from './field.js';
+import {makeSkills} from './battle-skills.js';
+import {SKILL_CD} from './skill-list.js';
 const D=load();let dirty=false;setInterval(()=>{if(dirty){save(D);dirty=false}},1000);addEventListener('pagehide',()=>save(D));
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -25,11 +27,12 @@ function step(dt){
   S.cd-=dt;const tgs=nearest(pv(D,'targets'));
   if(tgs.length&&S.cd<=0){S.cd=1/val('rate');const[tx,ty]=turretAt(CX,CY+30,CS);S.aim=Math.atan2(tgs[0].y-ty,tgs[0].x-tx);S.fire=1;for(const tg of tgs)S.sh.push({x:tx,y:ty,tg,v:480,tr:[]});S.fx.push({k:'muz',t:.12})}
   S.fire=Math.max(0,(S.fire||0)-dt*4);
-  for(const b of S.sh){if(!b.tg||b.tg.hp<=0){b.dead=1;continue}b.tr.push([b.x,b.y]);if(b.tr.length>8)b.tr.shift();const dx=b.tg.x-b.x,dy=b.tg.y-b.y,d=Math.hypot(dx,dy),m=b.v*dt;
-    if(d<=m+b.tg.r){b.dead=1;b.tg.hp-=val('dmg');b.tg.fl=.1;S.fx.push({k:'num',x:b.tg.x,y:b.tg.y-10,t:.6,v:Math.round(val('dmg'))})}else{b.x+=dx/d*m;b.y+=dy/d*m}}
+  K.step(dt,D.auto);
+  for(const b of S.sh){if(b.del>0){b.del-=dt;continue}if(!b.tg||b.tg.hp<=0){b.dead=1;continue}b.tr.push([b.x,b.y]);if(b.tr.length>8)b.tr.shift();const dx=b.tg.x-b.x,dy=b.tg.y-b.y,d=Math.hypot(dx,dy),m=b.v*dt;
+    if(d<=m+b.tg.r){b.dead=1;hurt(b.tg,b.dmg??val('dmg'),b.dmg!=null?'#ffb070':null)}else{b.x+=dx/d*m;b.y+=dy/d*m}}
   S.sh=S.sh.filter(b=>!b.dead);
-  for(const e of S.en){if(e.hp<=0)continue;e.fl-=dt;const dx=CX-e.x,dy=CY-e.y,d=Math.hypot(dx,dy);
-    if(d>50+e.r){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;e.ph+=dt*8}
+  for(const e of S.en){if(e.hp<=0)continue;e.fl-=dt;if(K.frozen(e,dt))continue;const sp=e.sp*K.speedMul(e),dx=CX-e.x,dy=CY-e.y,d=Math.hypot(dx,dy);
+    if(d>50+e.r){e.x+=dx/d*sp*dt;e.y+=dy/d*sp*dt;e.ph+=dt*8}
     else{S.hp-=e.dps*dt/(1+pv(D,'def')*.1);e.ph+=dt*14}}
   for(const e of S.en)if(e.hp<=0){if(Math.random()<val('soulch')/100){const m=val('souls')/100,n=Math.floor(m)+(Math.random()<m%1?1:0);S.souls+=n;S.fx.push({k:'num',x:e.x,y:e.y-20,t:1.2,v:'👻+'+n})}
    for(let i=0;i<(e.boss?8:2);i++)S.coins.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),v:Math.max(1,Math.round(e.g/(e.boss?8:2))),t:0})}
@@ -49,26 +52,36 @@ function finish(win){S.state=win?'win':'lose';
   $('rbody').innerHTML=win?`<div class="rw"><span>${ic('coin')} Золото</span><b>+${S.gold}</b></div><div class="rw"><span>${ic('soul')} Душі</span><b>+${S.souls}</b></div>`:'<p class="lose-t">Покращ башту та навички</p>';
   $('rnext').style.display=win&&NEXT?'':'none'}
 const CS=.4,FIELD=buildField(W,H,DPR);
+// шкода від башти й навичок (прокляття +50%) і лікування
+function hurt(e,d,c){d=Math.max(1,Math.floor(d*K.dmgMul(e)));e.hp-=d;e.fl=.12;S.fx.push({k:'num',x:e.x,y:e.y-12,t:.7,v:d,c:e.curse>0?'#d9a0ff':c})}
+function heal(h){const mx=val('hp'),r=Math.min(h,mx-S.hp);if(r>0)S.hp+=r;S.fx.push({k:'num',x:CX+rnd(-14,14),y:CY-40,t:.8,v:'+'+h,c:'#6fe07a'})}
+const K=makeSkills(D.skills,{CX,CY,GY:CY+30,CS,en:()=>S.en,range:()=>val('range'),dmg:()=>val('dmg'),hurt,heal,aim:(a,f)=>{S.aim=a;S.fire=Math.max(S.fire||0,f)},shots:b=>S.sh.push(...b)});
 function draw(){
   ctx.clearRect(0,0,W,H);
   ctx.drawImage(FIELD,0,0,W,H);
   // радіус дальності
   ctx.setLineDash([10,8]);ctx.strokeStyle='rgba(200,60,60,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,val('range'),0,7);ctx.stroke();ctx.setLineDash([]);
+  K.drawGround(ctx);
   // вороги й замок сортуємо за y (глибина)
   const GY=CY+30;
   const list=[...S.en.map(e=>[e.y+e.r,e]),[GY,null]].sort((p,q)=>p[0]-q[0]);
-  for(const[,e]of list)e?drawMon(ctx,e,S.t):drawCastle(ctx,CX,GY,CS,S.t,S.aim??-1.57,S.fire||0);
+  for(const[,e]of list)e?K.drawMonster(ctx,e,S.t,drawMon):drawCastle(ctx,CX,GY,CS,S.t,S.aim??-1.57,S.fire||0);
   drawFog(ctx,S.t,W,H);
-  for(const b of S.sh)drawBolt(ctx,b);
+  for(const b of S.sh)if(!(b.del>0))drawBolt(ctx,b);
+  K.drawTop(ctx);
   for(const c of S.coins){ctx.fillStyle='#ffc233';ctx.strokeStyle='#201a2c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,6,0,7);ctx.fill();ctx.stroke()}
   ctx.font='bold 15px Georgia,serif';ctx.textAlign='center';
-  for(const f of S.fx)if(f.k==='num'){ctx.globalAlpha=Math.min(1,f.t*3);ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#f0d8a8';ctx.strokeText(f.v,f.x,f.y-(.6-f.t)*40);ctx.fillText(f.v,f.x,f.y-(.6-f.t)*40);ctx.globalAlpha=1}
+  for(const f of S.fx)if(f.k==='num'){ctx.globalAlpha=Math.min(1,f.t*3);ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle=f.c||'#f0d8a8';ctx.strokeText(f.v,f.x,f.y-(.6-f.t)*40);ctx.fillText(f.v,f.x,f.y-(.6-f.t)*40);ctx.globalAlpha=1}
   if(false){ctx.fillStyle='rgba(20,10,30,.6)';ctx.fillRect(0,H/2-50,W,100);ctx.font='bold 44px sans-serif';ctx.lineWidth=7;ctx.strokeStyle='#201a2c';ctx.fillStyle='#ff6a6a';ctx.strokeText('ПОРАЗКА',CX,H/2);ctx.fillText('ПОРАЗКА',CX,H/2)}
 }
 function ui(){
   $('wave').textContent='Гл.'+(CHP+1)+' · Рівень '+LVL;$('gold').textContent=Math.floor(S.gold);$('soulsv').textContent=S.souls;
+  K.cd.forEach((c,i)=>{const o=SK[i];if(!o)return;o.style.setProperty('--p',(c/SKILL_CD*100)+'%');o.textContent=c>0?Math.ceil(c):'';o.style.display=c>0?'':'none'});
   const mx=val('hp');$('hpfill').style.width=Math.max(0,S.hp/mx*100)+'%';$('hptext').textContent=Math.max(0,Math.ceil(S.hp))+' / '+mx;
 }
+// слоти навичок
+const SK=[...document.querySelectorAll('.skills .sk')].map((el,i)=>{const s=K.SKILL[D.skills[i]];el.innerHTML=s?ic(s.icon)+'<i class="cdo"></i>':ic('flame');el.classList.toggle('has',!!s);
+  el.onclick=()=>{if(S.state==='play'&&!S.paused&&K.use(i)){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')}};return el.querySelector('.cdo')});
 const au=$('auto');const showAuto=()=>{au.textContent='АВТО: '+(D.auto?'ВКЛ':'ВИКЛ');au.classList.toggle('on',D.auto)};
 au.onclick=()=>{D.auto=!D.auto;dirty=true;showAuto()};showAuto();
 $('speed').onclick=()=>{S.speed=S.speed===1?2:1;$('speed').textContent='x'+S.speed};

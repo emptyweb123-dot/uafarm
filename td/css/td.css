@@ -29,3 +29,6 @@ canvas{width:100%;flex:1;min-height:0;display:block;background:#0d0f0b;touch-act
 .mb.red{background:linear-gradient(#7a141c,#300509);border-color:#b08050}
 .mb.gold{background:linear-gradient(#b02a2a,#4a060c);color:#f4e2c0;border-color:#d0a060;box-shadow:0 0 16px #ff302055}
 .mb:active{transform:translateY(1px)}
+.sk{position:relative;overflow:hidden}.sk .i{width:68%;height:68%}.sk.has{color:#e8b070;border-color:#a8834e;cursor:pointer;box-shadow:inset 0 0 14px #8e182255,0 0 8px #8e182244}
+.sk .cdo{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.74) var(--p,0%),rgba(0,0,0,.25) 0);display:grid;place-items:center;color:#f0d8a8;font:700 17px var(--f);font-style:normal;text-shadow:0 1px 2px #000}
+.sk.hit{animation:skp .35s}@keyframes skp{30%{transform:scale(.88);background:radial-gradient(#ff8a4a,#5a0a10)}}

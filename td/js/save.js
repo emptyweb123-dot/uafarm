@@ -15,7 +15,7 @@ const ALL=[...STATS,TARGETS,GOLDUP,SOULUP,SOULCH],KEY='td_save';
 export function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
   d.gold=+d.gold||0;d.gems=+d.gems||0;d.souls=+d.souls||0;
   if(!d.prog){d.prog=[0,1,2,3].map(()=>Array(10).fill(0));if(d.done)d.prog[0][0]=Math.min(25,+d.done)}delete d.done;
-  if(!d.sel||typeof d.sel!=='object')d.sel={d:0,c:0,l:1};d.auto=d.auto!==false;d.lv=d.lv||{};for(const s of ALL)d.lv[s.id]=Math.min(s.max,Math.max(0,Math.floor(+d.lv[s.id])||0));return d}
+  if(!d.sel||typeof d.sel!=='object')d.sel={d:0,c:0,l:1};d.auto=d.auto!==false;d.skills=Array.from({length:5},(_,i)=>{const v=(d.skills||[])[i];return typeof v==='string'?v:null});d.lv=d.lv||{};for(const s of ALL)d.lv[s.id]=Math.min(s.max,Math.max(0,Math.floor(+d.lv[s.id])||0));return d}
 export function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
 // прогрес кампанії: prog[складність][глава] = пройдено рівнів (0..25)
 export const PER=25,NCH=10;
