@@ -3,27 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Рівень</title>
+<title>Кампанія</title>
 <link rel="stylesheet" href="css/menu.css">
-<style>body{background:radial-gradient(circle at 50% 0,#3b4f8c,#1b1a3a 60%)}.wrap{max-width:540px;margin:0 auto;padding:10px}.lv{text-align:center;margin:2px 0 10px}.lv h1{font-size:38px;letter-spacing:3px;color:#ffe9a8;text-shadow:0 3px 0 #5a3a10,0 0 14px #ffb83088}.lv div{font-size:19px;font-weight:bold;color:#fff}.start{display:block;position:static;transform:none;width:100%;margin-top:4px}.start:active{transform:translateY(3px)}.back{display:inline-block;color:#fff;text-decoration:none;font-weight:bold;font-size:18px;background:linear-gradient(#524b7a,#2c2748);border:2px solid #d9b25a;border-radius:14px;padding:4px 14px}.cs{display:block;margin:0 auto -4px}body{overflow:auto}</style>
+<style>
+body{background:radial-gradient(circle at 50% 0,#3b4f8c,#1b1a3a 60%);overflow:auto}
+.wrap{max-width:540px;margin:0 auto;padding:10px}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.back{color:#fff;text-decoration:none;font-weight:bold;font-size:18px;background:linear-gradient(#524b7a,#2c2748);border:2px solid #d9b25a;border-radius:14px;padding:4px 14px}
+.head h1{flex:1;text-align:center;font-size:26px;letter-spacing:2px;color:#ffe9a8;text-shadow:0 3px 0 #5a3a10,0 0 12px #ffb83088}
+.head .pill{min-width:0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.lvb{position:relative;aspect-ratio:1;border-radius:12px;border:2px solid #8a6a2a;background:linear-gradient(#524b7a,#2c2748);color:#f3ead2;font:bold 20px Georgia,serif;box-shadow:0 2px 0 #0008,inset 0 1px 0 #fff3}
+.lvb.done{border-color:#d9b25a;background:linear-gradient(#5b8a5a,#2d5a3a)}
+.lvb.done::after{content:"✔";position:absolute;right:4px;top:1px;font-size:11px;color:#ffe9a8}
+.lvb.boss{border-color:#e0614f}.lvb.boss::before{content:"👹";position:absolute;left:3px;top:0;font-size:12px}
+.lvb.sel{background:linear-gradient(#ffe28a,#d9962a);color:#4a2606;border-color:#7a5010;box-shadow:0 0 14px #ffc830aa,0 2px 0 #0008;transform:scale(1.07)}
+.lvb:disabled{opacity:.4;filter:grayscale(.6)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.chip{background:linear-gradient(#ffffff16,#ffffff08);border:1px solid #8a6a2a;border-radius:10px;padding:4px 9px;font-size:14px;font-weight:bold}.chip b{color:#ffd96a}
+.start{display:block;position:static;transform:none;width:100%;margin-top:2px}.start:active{transform:translateY(3px)}
+.sub{font-size:13px;color:#cfc3e8;text-align:center;margin-bottom:6px}
+</style>
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="index.html">←</a>
-  <div class="lv"><h1>Поля</h1><div>Рівень <span id="lvl">1</span></div><canvas class="cs" id="cs" width="220" height="190"></canvas></div>
-  <div class="panel"><h2>Монстри</h2><div class="stats" id="m"></div></div>
-  <div class="panel" id="bossp"><h2>👹 Бос (кожна 5-та хвиля)</h2><div class="stats" id="b"></div></div>
-  <a class="play start" href="game.html">Почати</a>
+  <div class="head"><a class="back" href="index.html">←</a><h1>Кампанія</h1><div class="pill"><span>✔</span><b id="done">0</b></div></div>
+  <div class="panel"><h2>Оберіть рівень</h2><div class="grid" id="grid"></div></div>
+  <div class="panel"><h2 id="mt">Рівень 1</h2><div class="chips" id="m"></div>
+    <div id="bossw" style="display:none"><h2 style="margin-top:10px">👹 Бос</h2><div class="chips" id="b"></div></div></div>
+  <a class="play start" id="go" href="game.html">Почати</a>
 </div>
 <script type="module">
-import {drawCastle} from './js/castle.js';
-const cs=document.getElementById('cs').getContext('2d');(function f(t){cs.clearRect(0,0,220,190);drawCastle(cs,110,178,.46,t/1000);requestAnimationFrame(f)})(0);
+import {load,save} from './js/save.js';
 import {mon,isBossWave,SOUL_CHANCE} from './js/monsters.js';
-let w=1;try{w=+localStorage.getItem('td_best')||1}catch(e){}
-document.getElementById('lvl').textContent=w;
-const row=m=>[["❤️ Здоров'я",m.hp],["👟 Швидкість",m.speed],["⚔️ Шкода башті",m.dps+"/с"],["🪙 Золото",m.gold],["👥 Кількість",m.count]].map(a=>`<div><span>${a[0]}</span><b>${a[1]}</b></div>`).join('');
-document.getElementById('m').innerHTML=row(mon(w))+`<div><span>👻 Шанс душі</span><b>${SOUL_CHANCE*100}%</b></div>`;
-document.getElementById('b').innerHTML=row(mon(w,true));
+const D=load(),$=id=>document.getElementById(id);
+let sel=Math.min(D.sel,D.done+1);
+const chips=m=>[["❤️",m.hp],["👟",m.speed],["⚔️",m.dps+"/с"],["🪙",m.gold]].map(a=>`<span class="chip">${a[0]} <b>${a[1]}</b></span>`).join('');
+function show(){$('done').textContent=D.done;
+  const top=Math.max(15,Math.ceil((D.done+4)/5)*5);
+  $('grid').innerHTML=Array.from({length:top},(_,i)=>{const n=i+1,lock=n>D.done+1;return `<button class="lvb ${n<=D.done?'done':''} ${isBossWave(n)?'boss':''} ${n===sel?'sel':''}" data-l="${n}" ${lock?'disabled':''}>${lock?'🔒':n}</button>`}).join('');
+  $('mt').textContent='Рівень '+sel+' · монстрів: '+mon(sel).count;
+  $('m').innerHTML=chips(mon(sel))+`<span class="chip">👻 <b>${SOUL_CHANCE*100}%</b></span>`;
+  $('bossw').style.display=isBossWave(sel)?'':'none';$('b').innerHTML=chips(mon(sel,true));
+  $('go').href='game.html?lvl='+sel;
+  document.querySelectorAll('.lvb:not(:disabled)').forEach(b=>b.onclick=()=>{sel=+b.dataset.l;D.sel=sel;save(D);show()})}
+show();
 </script>
 </body>
 </html>

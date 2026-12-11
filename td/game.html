@@ -8,10 +8,14 @@
 </head>
 <body>
 <div id="app">
-  <div class="top"><a class="back" href="index.html">←</a><div id="wave">Хвиля 1</div><div id="gold">🪙 0</div><button id="speed">x1</button></div>
+  <div class="top"><button id="gear">⚙️</button><div id="wave">Рівень 1</div><div id="gold">🪙 0</div><button id="speed">x1</button></div>
   <canvas id="c" width="540" height="620"></canvas>
   <div class="hpbar"><div id="hpfill"></div><span id="hptext"></span></div>
   <div class="skills"><div class="sk">＋</div><div class="sk">＋</div><div class="sk">＋</div><div class="sk">＋</div><div class="sk">＋</div><button id="auto"></button></div>
+  <div id="pz">ПАУЗА</div>
+  <div class="modal" id="menu"><div class="mbox"><h2>Меню</h2><button class="mb" id="mpause">⏸ Пауза</button><button class="mb red" id="mquit">🚪 Завершити рівень</button><button class="mb" id="mclose">Закрити</button></div></div>
+  <div class="modal" id="warn"><div class="mbox"><h2>Увага!</h2><p>Якщо ви покинете гру, ви не отримаєте здобуте золото й ресурси.</p><button class="mb red" id="wleave">Вийти</button><button class="mb" id="wstay">Залишитись</button></div></div>
+  <div class="modal" id="res"><div class="mbox"><h2 id="rtitle"></h2><div id="rbody"></div><button class="mb gold" id="rnext">Наступний рівень</button><button class="mb" id="rback">До кампанії</button></div></div>
 </div>
 <script type="module" src="js/main.js"></script>
 </body>

@@ -7,16 +7,16 @@ const D=load();let dirty=false;setInterval(()=>{if(dirty){save(D);dirty=false}},
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const val=id=>pv(D,id);
-let best=1;try{best=+localStorage.getItem('td_best')||1}catch(e){}
-const S={gold:0,souls:0,hp:100,wave:best,left:0,spawnT:1,en:[],sh:[],fx:[],coins:[],cd:0,speed:1,over:0,t:0};
+const LV=Math.max(1,Math.min(D.done+1,+new URLSearchParams(location.search).get('lvl')||D.sel));D.sel=LV;dirty=true;
+const S={state:'play',paused:false,gold:0,souls:0,hp:100,wave:LV,left:0,spawnT:1,en:[],sh:[],fx:[],coins:[],cd:0,speed:1,over:0,t:0};
 function startWave(){S.left=mon(S.wave).count;S.spawnT=1}
 function spawn(){const a=Math.random()*Math.PI*2,boss=S.left===1&&isBossWave(S.wave),m=mon(S.wave,boss),hp=m.hp;
   S.en.push({x:CX+Math.cos(a)*(W*.75),y:CY+Math.sin(a)*(H*.75),hp,max:hp,sp:boss?m.speed:rnd(28,42)+S.wave,r:boss?22:11,boss,ph:Math.random()*6,fl:0,g:m.gold,dps:m.dps})}
 function nearest(n){const R=val('range');return S.en.map(e=>[Math.hypot(e.x-CX,e.y-CY),e]).filter(([d,e])=>d<=R+e.r).sort((a,b)=>a[0]-b[0]).slice(0,n).map(a=>a[1])}
 function step(dt){
-  S.t+=dt;if(S.over>0){S.over-=dt;if(S.over<=0)reset();return}
+  if(S.state!=='play'||S.paused)return;S.t+=dt;
   if(S.left>0){S.spawnT-=dt;if(S.spawnT<=0){spawn();S.left--;S.spawnT=Math.max(.3,1.1-S.wave*.03)}}
-  else if(!S.en.length){S.wave++;try{localStorage.setItem('td_best',Math.max(+localStorage.getItem('td_best')||1,S.wave-1))}catch(e){}S.hp=Math.min(val('hp'),S.hp+val('hp')*.25);startWave()}
+  else if(!S.en.length&&!S.coins.length)finish(true);
   S.cd-=dt;const tgs=nearest(pv(D,'targets'));
   if(tgs.length&&S.cd<=0){S.cd=1/val('rate');for(const tg of tgs)S.sh.push({x:CX,y:CY-60,tg,v:520});S.fx.push({k:'muz',t:.12})}
   for(const b of S.sh){if(!b.tg||b.tg.hp<=0){b.dead=1;continue}const dx=b.tg.x-b.x,dy=b.tg.y-b.y,d=Math.hypot(dx,dy),m=b.v*dt;
@@ -25,15 +25,21 @@ function step(dt){
   for(const e of S.en){if(e.hp<=0)continue;e.fl-=dt;const dx=CX-e.x,dy=CY-e.y,d=Math.hypot(dx,dy);
     if(d>34+e.r){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;e.ph+=dt*8}
     else{S.hp-=e.dps*dt/(1+pv(D,'def')*.1);e.ph+=dt*14}}
-  for(const e of S.en)if(e.hp<=0){if(Math.random()<SOUL_CHANCE){const n=val('souls');S.souls+=n;D.souls+=n;dirty=true;S.fx.push({k:'num',x:e.x,y:e.y-20,t:1.2,v:'👻+'+n})}
+  for(const e of S.en)if(e.hp<=0){if(Math.random()<SOUL_CHANCE){const n=val('souls');S.souls+=n;S.fx.push({k:'num',x:e.x,y:e.y-20,t:1.2,v:'👻+'+n})}
    for(let i=0;i<(e.boss?8:2);i++)S.coins.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),v:Math.max(1,Math.round(e.g/(e.boss?8:2))),t:0})}
   S.en=S.en.filter(e=>e.hp>0);
-  for(const c of S.coins){c.t+=dt;if(c.t>.35){const dx=CX-c.x,dy=CY-c.y,d=Math.hypot(dx,dy),m=420*dt;if(d<=m+10){c.dead=1;const gv=Math.max(1,Math.round(c.v*val('goldmul')/100));S.gold+=gv;D.gold+=gv;dirty=true}else{c.x+=dx/d*m;c.y+=dy/d*m}}}
+  for(const c of S.coins){c.t+=dt;if(c.t>.35){const dx=CX-c.x,dy=CY-c.y,d=Math.hypot(dx,dy),m=420*dt;if(d<=m+10){c.dead=1;const gv=Math.max(1,Math.round(c.v*val('goldmul')/100));S.gold+=gv}else{c.x+=dx/d*m;c.y+=dy/d*m}}}
   S.coins=S.coins.filter(c=>!c.dead);
   for(const f of S.fx)f.t-=dt;S.fx=S.fx.filter(f=>f.t>0);
-  if(S.hp<=0){S.over=2}
+  if(S.hp<=0)finish(false);
 }
-function reset(){S.hp=val('hp');S.en=[];S.sh=[];S.coins=[];S.wave=Math.max(1,S.wave-1);startWave()}
+// завершення рівня: нагорода видається тільки за перемогу
+function finish(win){S.state=win?'win':'lose';
+  if(win){D.gold+=S.gold;D.souls+=S.souls;D.done=Math.max(D.done,LV);D.sel=LV+1;save(D);dirty=false}
+  $('res').className='modal show '+(win?'win':'lose');
+  $('rtitle').textContent=win?'Перемога!':'Поразка';
+  $('rbody').innerHTML=win?`<div class="rw"><span>🪙 Золото</span><b>+${S.gold}</b></div><div class="rw"><span>👻 Душі</span><b>+${S.souls}</b></div>`:'<p class="lose-t">Покращ башту та навички</p>';
+  $('rnext').style.display=win?'':'none'}
 function drawMon(e){const b=Math.sin(e.ph)*2,r=e.r,x=e.x,y=e.y+b,hit=e.fl>0,body=e.boss?['#c27af0','#7a2fb0','#3d1660']:['#ff8f6a','#d24a36','#7a1f22'];
   ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,e.y+r*.85,r*1.05,r*.4,0,0,7);ctx.fill();
   ctx.strokeStyle='#1d1626';ctx.lineWidth=3;ctx.lineJoin='round';
@@ -62,15 +68,24 @@ function draw(){
   for(const c of S.coins){ctx.fillStyle='#ffc233';ctx.strokeStyle='#201a2c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,6,0,7);ctx.fill();ctx.stroke()}
   ctx.font='bold 18px sans-serif';ctx.textAlign='center';
   for(const f of S.fx)if(f.k==='num'){ctx.globalAlpha=Math.min(1,f.t*3);ctx.lineWidth=4;ctx.strokeStyle='#201a2c';ctx.fillStyle='#fff';ctx.strokeText(f.v,f.x,f.y-(.6-f.t)*40);ctx.fillText(f.v,f.x,f.y-(.6-f.t)*40);ctx.globalAlpha=1}
-  if(S.over>0){ctx.fillStyle='rgba(20,10,30,.6)';ctx.fillRect(0,H/2-50,W,100);ctx.font='bold 44px sans-serif';ctx.lineWidth=7;ctx.strokeStyle='#201a2c';ctx.fillStyle='#ff6a6a';ctx.strokeText('ПОРАЗКА',CX,H/2);ctx.fillText('ПОРАЗКА',CX,H/2)}
+  if(false){ctx.fillStyle='rgba(20,10,30,.6)';ctx.fillRect(0,H/2-50,W,100);ctx.font='bold 44px sans-serif';ctx.lineWidth=7;ctx.strokeStyle='#201a2c';ctx.fillStyle='#ff6a6a';ctx.strokeText('ПОРАЗКА',CX,H/2);ctx.fillText('ПОРАЗКА',CX,H/2)}
 }
 function ui(){
-  $('wave').textContent='Хвиля '+S.wave;$('gold').textContent='🪙 '+Math.floor(S.gold)+'  👻 '+S.souls;
+  $('wave').textContent='Рівень '+LV;$('gold').textContent='🪙 '+Math.floor(S.gold)+'  👻 '+S.souls;
   const mx=val('hp');$('hpfill').style.width=Math.max(0,S.hp/mx*100)+'%';$('hptext').textContent=Math.max(0,Math.ceil(S.hp))+' / '+mx;
 }
 const au=$('auto');const showAuto=()=>{au.textContent='АВТО: '+(D.auto?'ВКЛ':'ВИКЛ');au.classList.toggle('on',D.auto)};
 au.onclick=()=>{D.auto=!D.auto;dirty=true;showAuto()};showAuto();
 $('speed').onclick=()=>{S.speed=S.speed===1?2:1;$('speed').textContent='x'+S.speed};
 S.hp=val('hp');startWave();
+// меню (шестерня): пауза та завершення рівня
+const open=id=>$(id).classList.add('show'),close=id=>$(id).classList.remove('show');
+$('gear').onclick=()=>open('menu');$('mclose').onclick=()=>close('menu');
+$('mpause').onclick=()=>{S.paused=!S.paused;$('mpause').textContent=S.paused?'▶ Продовжити':'⏸ Пауза';$('pz').style.display=S.paused?'':'none';close('menu')};
+$('mquit').onclick=()=>{close('menu');open('warn')};
+$('wstay').onclick=()=>close('warn');
+$('wleave').onclick=()=>{S.state='quit';location.href='level.html'};
+$('rnext').onclick=()=>{location.href='game.html?lvl='+(LV+1)};
+$('rback').onclick=()=>{location.href='level.html'};
 let last=performance.now();
 (function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;for(let i=0;i<S.speed;i++)step(dt);draw();ui();requestAnimationFrame(loop)})(last);

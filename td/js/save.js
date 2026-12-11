@@ -11,7 +11,7 @@ export const GOLDUP={id:'goldmul',name:'Золото з монстрів',icon:'
 export const SOULUP={id:'souls',name:'Душі з монстра',icon:'👻',base:1,step:1,cost:150,grow:2,fmt:v=>v};
 const ALL=[...STATS,TARGETS,GOLDUP,SOULUP],KEY='td_save';
 export function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-  d.gold=+d.gold||0;d.gems=+d.gems||0;d.souls=+d.souls||0;d.auto=d.auto!==false;d.lv=d.lv||{};for(const s of ALL)d.lv[s.id]=+d.lv[s.id]||0;return d}
+  d.gold=+d.gold||0;d.gems=+d.gems||0;d.souls=+d.souls||0;d.done=+d.done||0;d.sel=+d.sel||1;d.auto=d.auto!==false;d.lv=d.lv||{};for(const s of ALL)d.lv[s.id]=+d.lv[s.id]||0;return d}
 export function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
 const find=id=>ALL.find(s=>s.id===id);
 export const val=(d,id)=>{const s=find(id);return Math.round((s.base+s.step*d.lv[id])*100)/100};

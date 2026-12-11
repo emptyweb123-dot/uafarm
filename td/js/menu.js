@@ -20,8 +20,7 @@ g.fillStyle=lg(700,H,[[0,'rgba(10,8,12,0)'],[1,'rgba(10,8,12,.8)']]);g.fillRect(
 g.fillStyle=lg(0,160,[[0,'rgba(10,10,30,.55)'],[1,'rgba(10,10,30,0)']]);g.fillRect(0,0,W,160);
 import {STATS,TARGETS,GOLDUP,SOULUP,load,val,cost,buy} from './save.js';
 const D=load(),$=id=>document.getElementById(id);
-let best=1;try{best=+localStorage.getItem('td_best')||1}catch(e){}
-$('best').textContent=best;
+$('best').textContent=D.done;
 const toast=$('toast');let tm;
 const say=t=>{toast.textContent=t;toast.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>toast.classList.remove('show'),1000)};
 document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>say('Скоро!'));
