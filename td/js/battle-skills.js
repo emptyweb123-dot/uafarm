@@ -1,18 +1,23 @@
-// Навички в бою: 5 слотів (D.skills), перезарядка SKILL_CD, кнопка АВТО сама використовує готові.
+// Навички в бою: 5 слотів (D.skills), перезарядка й сила з рівнів (skill-list.js), кнопка АВТО сама використовує готові.
 // api: {CX,CY,GY,CS,en(),range(),dmg(),hurt(e,d,c),heal(h),aim(a,f),fx}
-import {SKILL,SKILL_CD} from './skill-list.js';
+import {SKILL,skCd,skPow} from './skill-list.js';
 import {turretAt} from './castle.js';
-import {castWave,waveStep,drawWaveGround,castVolley} from './skills.js';
-import {castBats,batsStep,drawBats} from './skill-bats.js';
+import {castWave,waveStep,drawWaveGround,castVolley,WAVE,VOLLEY} from './skills.js';
+import {castBats,batsStep,drawBats,BATS} from './skill-bats.js';
 import {castBeam,beamStep,beamEnd,drawBeamGround,drawBeam,BEAM} from './skill-beam.js';
 import {castCurse,curseStep,drawCurseWisps,drawSigil,drawCurseAura,CURSE} from './skill-curse.js';
-import {castStone,stoneTick,stoneFx,drawStoneMon,drawStonePulse,drawChips} from './skill-stone.js';
-import {castMeteors,meteorStep,drawMeteorGround,drawMeteors} from './skill-meteor.js';
-import {castChain,chainStep,drawChain} from './skill-chain.js';
+import {STONE,castStone,stoneTick,stoneFx,drawStoneMon,drawStonePulse,drawChips} from './skill-stone.js';
+import {castMeteors,meteorStep,drawMeteorGround,drawMeteors,METEOR} from './skill-meteor.js';
+import {castChain,chainStep,drawChain,CHAIN} from './skill-chain.js';
 export {CURSE};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
-export function makeSkills(slots,api){
+export function makeSkills(slots,api,D){
+  // сила з рівнів покращення
+  const P=id=>skPow(D,id)/100;
+  WAVE.mult=P('wave');VOLLEY.mult=P('volley');BATS.mult=P('bats');BEAM.mult=P('eye');METEOR.mult=P('meteor');CHAIN.mult=P('chain');
+  CURSE.amp=1+P('curse');STONE.dur=skPow(D,'stone');
+  const cdMax=slots.map(id=>id?skCd(D,id):1);
   const {CX,CY,GY,CS}=api,cd=slots.map(()=>0),A={waves:[],swarms:[],beams:[],curses:[],stones:[],meteors:[],chains:[]};let t=0;
   const inR=e=>e.hp>0&&Math.hypot(e.x-CX,e.y-CY)<=api.range()+e.r,tur=()=>turretAt(CX,GY,CS);
   // кожна навичка: повертає true, якщо спрацювала (тоді йде перезарядка)
@@ -26,7 +31,7 @@ export function makeSkills(slots,api){
     meteor:()=>{A.meteors.push(castMeteors());return true},
     chain:()=>{const[tx,ty]=tur(),c=castChain(tx,ty,api.en(),inR);if(!c.nodes.length)return false;api.aim(Math.atan2(c.nodes[0].y-ty,c.nodes[0].x-tx),1);A.chains.push(c);return true}
   };
-  function use(i){const id=slots[i];if(!id||cd[i]>0||!cast[id])return false;if(cast[id]()){cd[i]=SKILL_CD;return true}return false}
+  function use(i){const id=slots[i];if(!id||cd[i]>0||!cast[id])return false;if(cast[id]()){cd[i]=cdMax[i];return true}return false}
   function step(dt,auto){t+=dt;const en=api.en(),R=api.range(),dm=api.dmg();
     for(let i=0;i<cd.length;i++)cd[i]=Math.max(0,cd[i]-dt);
     if(auto&&en.some(inR))for(let i=0;i<slots.length;i++)if(slots[i]&&cd[i]<=0)use(i);
@@ -45,5 +50,5 @@ export function makeSkills(slots,api){
   const drawMonster=(ctx,e,tt,drawMon)=>{e.stone>0?drawStoneMon(ctx,e,tt,drawMon):drawMon(ctx,e,tt);drawCurseAura(ctx,e,tt)};
   function drawTop(ctx){const[tx,ty]=tur(),R=api.range();for(const sw of A.swarms)drawBats(ctx,sw);for(const b of A.beams)drawBeam(ctx,b,tx,ty,CX,CY,R,t);
     for(const c of A.curses)drawCurseWisps(ctx,c);for(const f of A.stones)drawChips(ctx,f);for(const m of A.meteors)drawMeteors(ctx,m);for(const c of A.chains)drawChain(ctx,c)}
-  return {use,step,frozen,speedMul,dmgMul,drawGround,drawMonster,drawTop,cd,slots,SKILL};
+  return {use,step,frozen,speedMul,dmgMul,drawGround,drawMonster,drawTop,cd,cdMax,slots,SKILL};
 }

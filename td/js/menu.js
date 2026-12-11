@@ -1,7 +1,6 @@
 // Головний екран: нічна готична сцена (місяць, скеля із замком, мертвий ліс, туман) + сторінки меню
 import {STATS,TARGETS,GOLDUP,SOULUP,SOULCH,totalDone,load,save,val,cost,buy,maxed,level,maxLevel} from './save.js';
-import {SKILLS,SKILL,SKILL_CD} from './skill-list.js';
-import {sic} from './skill-icons.js';
+import {skillsPage} from './menu-skills.js';
 import {drawCastle} from './castle.js';
 import {CH_NAMES} from './monsters.js';
 import {ic,applyIcons} from './icons.js';
@@ -49,16 +48,9 @@ function pages(){bar();
   const st=[...STATS,TARGETS].map(s=>[s.icon,s.name,s.fmt(val(D,s.id))]);
   $('p-tower').innerHTML=`<div class="panel"><h2>Замок</h2><div class="tcard"><canvas id="tc" width="360" height="460"></canvas><div class="stats">${st.map(a=>`<div><span>${ic(a[0])}${a[1]}</span><b>${a[2]}</b></div>`).join('')}</div></div></div><div class="panel"><h2>Покращення</h2>${[...STATS,TARGETS].map(upBtn).join('')}</div>`;
   $('p-up').innerHTML=`<div class="panel"><h2>Темні дари</h2>${[GOLDUP,SOULUP,SOULCH].map(upBtn).join('')}</div>`;
-  skillsPage();
+  skillsPage($('p-skills'),D,save,say,bar);
   $('p-shop').innerHTML=`<div class="panel"><h2>Магазин</h2><div class="empty">Скоро</div></div>`;
   document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{if(buy(D,b.dataset.up))pages()})}
-// Навички: 5 слотів (тап по слоту — зняти), список усіх навичок (тап — поставити в перший вільний слот / зняти)
-function skillsPage(){const eq=D.skills;
-  $('p-skills').innerHTML=`<div class="panel"><h2>Навички в бою</h2><div class="srow">${eq.map((id,i)=>`<div class="sslot${id?' has':''}" data-sl="${i}">${id?sic(id):ic('flame')}</div>`).join('')}</div><p class="shint">Перезарядка кожної навички — ${SKILL_CD} с</p></div>
-  <div class="panel"><h2>Усі навички</h2>${SKILLS.map(s=>{const on=eq.includes(s.id);return `<button class="skc${on?' on':''}" data-sk="${s.id}">${sic(s.id)}<span><b>${s.name}</b><small>${s.desc}</small></span><em>${on?'Зняти':'Взяти'}</em></button>`}).join('')}</div>`;
-  document.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sl;if(eq[i]){eq[i]=null;save(D);skillsPage()}});
-  document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const id=b.dataset.sk,i=eq.indexOf(id);
-    if(i>=0)eq[i]=null;else{const f=eq.indexOf(null);if(f<0)return say('Усі слоти зайняті — зніміть навичку');eq[f]=id}save(D);skillsPage()})}
 const show=n=>{page=n;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+n));document.querySelectorAll('.nav [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===n))};
 document.querySelectorAll('.nav [data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
 applyIcons();pages();

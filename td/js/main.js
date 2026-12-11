@@ -8,7 +8,6 @@ import {mon,isBoss,num,PER} from './monsters.js';
 import {drawCastle,turretAt} from './castle.js';
 import {buildField,drawFog,drawMon,drawBolt} from './field.js';
 import {makeSkills} from './battle-skills.js';
-import {SKILL_CD} from './skill-list.js';
 import {sic} from './skill-icons.js';
 const D=load();let dirty=false;setInterval(()=>{if(dirty){save(D);dirty=false}},1000);addEventListener('pagehide',()=>save(D));
 const $=id=>document.getElementById(id);
@@ -56,7 +55,7 @@ const CS=.4,FIELD=buildField(W,H,DPR);
 // шкода від башти й навичок (прокляття +50%) і лікування
 function hurt(e,d,c){d=Math.max(1,Math.floor(d*K.dmgMul(e)));e.hp-=d;e.fl=.12;S.fx.push({k:'num',x:e.x,y:e.y-12,t:.7,v:d,c:e.curse>0?'#d9a0ff':c})}
 function heal(h){const mx=val('hp'),r=Math.min(h,mx-S.hp);if(r>0)S.hp+=r;S.fx.push({k:'num',x:CX+rnd(-14,14),y:CY-40,t:.8,v:'+'+h,c:'#6fe07a'})}
-const K=makeSkills(D.skills,{CX,CY,GY:CY+30,CS,en:()=>S.en,range:()=>val('range'),dmg:()=>val('dmg'),hurt,heal,aim:(a,f)=>{S.aim=a;S.fire=Math.max(S.fire||0,f)},shots:b=>S.sh.push(...b)});
+const K=makeSkills(D.skills,{CX,CY,GY:CY+30,CS,en:()=>S.en,range:()=>val('range'),dmg:()=>val('dmg'),hurt,heal,aim:(a,f)=>{S.aim=a;S.fire=Math.max(S.fire||0,f)},shots:b=>S.sh.push(...b)},D);
 function draw(){
   ctx.clearRect(0,0,W,H);
   ctx.drawImage(FIELD,0,0,W,H);
@@ -77,7 +76,7 @@ function draw(){
 }
 function ui(){
   $('wave').textContent='Гл.'+(CHP+1)+' · Рівень '+LVL;$('gold').textContent=Math.floor(S.gold);$('soulsv').textContent=S.souls;
-  K.cd.forEach((c,i)=>{const o=SK[i];if(!o)return;o.style.setProperty('--p',(c/SKILL_CD*100)+'%');o.textContent=c>0?Math.ceil(c):'';o.style.display=c>0?'':'none'});
+  K.cd.forEach((c,i)=>{const o=SK[i];if(!o)return;o.style.setProperty('--p',(c/K.cdMax[i]*100)+'%');o.textContent=c>0?Math.ceil(c):'';o.style.display=c>0?'':'none'});
   const mx=val('hp');$('hpfill').style.width=Math.max(0,S.hp/mx*100)+'%';$('hptext').textContent=Math.max(0,Math.ceil(S.hp))+' / '+mx;
 }
 // слоти навичок
