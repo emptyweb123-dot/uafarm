@@ -48,3 +48,7 @@ export function drawWaveTop(ctx,w){
     ctx.beginPath();ctx.arc(d.x,d.y,d.s,0,7);ctx.fill()}
   ctx.restore();
 }
+
+// Залп: турель випускає по такому ж вогняному снаряду в КОЖНОГО монстра в радіусі (100% сили кожен)
+export const VOLLEY={mult:1};
+export const castVolley=(x,y,targets,dmg)=>targets.map((tg,i)=>({x,y,tg,v:480+i%5*25,tr:[],dmg:Math.floor(dmg*VOLLEY.mult),del:i*.015}));
