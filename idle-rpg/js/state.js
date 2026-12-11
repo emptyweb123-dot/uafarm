@@ -3,7 +3,7 @@ export const SAVE_KEY = 'idlerpg_save';
 export const SAVE_VERSION = 1;
 
 export function newState() {
-  return { version: SAVE_VERSION, selectedCharacter: null };  // id персонажа у комірці
+  return { version: SAVE_VERSION };
 }
 
 export function loadState() {

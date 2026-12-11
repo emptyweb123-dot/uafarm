@@ -10,11 +10,11 @@
 - css/base.css — reset, змінні, шрифти
 - css/ui.css — арена, панель розділу, нижнє меню (6 кнопок), персонажі
 - js/main.js — запуск, зв'язування модулів
-- js/state.js — newState() {selectedCharacter}, loadState(), saveState(); SAVE_KEY, SAVE_VERSION
-- js/ui/main-screen.js — renderMainScreen(): арена зверху + панель розділу + нижнє меню з 6 кнопок (MENU: 1 = «Персонажі», 2–6 тимчасові), перемикання екранів
-- js/ui/arena.js — renderArena(), refreshArena(): арена бою зверху (сцена, обраний персонаж)
-- js/ui/characters.js — renderCharacters(): комірка персонажа + ім'я/характеристики після вставки, список з 3 персонажів
-- js/data/characters.js — STATS, CHARACTERS (Лучник, Маг, Воїн; числа характеристик)
+- js/state.js — newState(), loadState(), saveState(); SAVE_KEY, SAVE_VERSION
+- js/ui/main-screen.js — renderMainScreen(): арена зверху + панель розділу + нижнє меню з 6 кнопок (MENU: 1 = «Персонаж», 2–6 тимчасові), перемикання екранів
+- js/ui/arena.js — renderArena(): арена бою зверху (сцена, лучник)
+- js/ui/characters.js — renderCharacters(): карточка героя (портрет, рівень, характеристики, 6 порожніх комірок спорядження)
+- js/data/characters.js — STATS, SLOTS, CHARACTERS (один персонаж — Лучник; числа характеристик)
 - js/ui/*.js — екрани, один файл на екран
 - js/data/*.js — константи
 - tests/economy.test.js — швидкі перевірки розрахунків (`node idle-rpg/tests/economy.test.js`)

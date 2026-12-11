@@ -4,7 +4,7 @@ import { renderCharacters } from './characters.js';
 import { renderArena } from './arena.js';
 
 const MENU = [
-  { icon: '🧙', label: 'Персонажі', screen: renderCharacters },
+  { icon: '🏹', label: 'Персонаж', screen: renderCharacters },
   ...[2, 3, 4, 5, 6].map((n) => ({ icon: '▫️', label: `Меню ${n}`, screen: null })),
 ];
 
