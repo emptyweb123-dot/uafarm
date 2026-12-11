@@ -14,3 +14,8 @@ canvas{width:100%;flex:1;min-height:0;display:block;background:#2f5a2c;touch-act
 .up:disabled{opacity:.45}
 .up:active:not(:disabled){transform:scale(.96)}
 .back{background:#3d3b72;color:#fff;text-decoration:none;border:3px solid #201a2c;border-radius:14px;padding:8px 12px;font-weight:bold;font-size:18px}
+
+.skills{display:flex;gap:8px;padding:0 8px 12px;align-items:stretch}
+.sk{flex:1;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.1);border:3px dashed #8a86c8;display:grid;place-items:center;color:#8a86c8;font-size:22px}
+#auto{flex:1.6;border:3px solid #201a2c;border-radius:14px;background:#5b5876;color:#fff;font:bold 14px "Trebuchet MS",system-ui,sans-serif}
+#auto.on{background:linear-gradient(#5adc7a,#2f9a4a)}

@@ -4,7 +4,7 @@ html,body{height:100%;background:#14132b;overflow:hidden;font-family:"Trebuchet 
 .screen{position:fixed;left:50%;top:0;bottom:0;width:min(100vw,540px);transform:translateX(-50%);display:flex;flex-direction:column}
 .bar{display:flex;gap:8px;align-items:center;padding:14px 12px}.sp{flex:1}
 .ic{background:none;border:0;font-size:34px;filter:drop-shadow(0 2px 2px #000)}
-.pill{background:rgba(20,20,40,.75);border-radius:20px;padding:6px 16px 6px 8px;font-weight:bold;font-size:20px;display:flex;gap:8px;align-items:center;min-width:90px;justify-content:space-between}
+.pill{background:rgba(20,20,40,.75);border-radius:20px;padding:5px 10px 5px 6px;font-weight:bold;font-size:16px;display:flex;gap:6px;align-items:center;min-width:70px;justify-content:space-between}
 .title{text-align:center;margin-top:8vh;text-shadow:0 3px 0 #201a2c,0 0 8px #201a2c;line-height:1.1}
 .title h1{font-size:50px}.title div{font-size:22px;font-weight:bold}
 .side{position:absolute;right:6px;top:36%;display:flex;flex-direction:column;gap:12px}
