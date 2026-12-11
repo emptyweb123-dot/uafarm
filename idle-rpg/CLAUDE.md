@@ -8,10 +8,11 @@
 ## Карта проєкту (оновлювати при кожному новому файлі/функції)
 - index.html — розмітка + підключення css і js/main.js
 - css/base.css — reset, змінні, шрифти
-- css/ui.css — шапка, область екрана, нижнє меню (6 кнопок)
+- css/ui.css — арена, панель розділу, нижнє меню (6 кнопок), персонажі
 - js/main.js — запуск, зв'язування модулів
 - js/state.js — newState() {selectedCharacter}, loadState(), saveState(); SAVE_KEY, SAVE_VERSION
-- js/ui/main-screen.js — renderMainScreen(): шапка + нижнє меню з 6 кнопок (MENU: 1 = «Персонажі», 2–6 тимчасові), перемикання екранів
+- js/ui/main-screen.js — renderMainScreen(): арена зверху + панель розділу + нижнє меню з 6 кнопок (MENU: 1 = «Персонажі», 2–6 тимчасові), перемикання екранів
+- js/ui/arena.js — renderArena(), refreshArena(): арена бою зверху (сцена, обраний персонаж)
 - js/ui/characters.js — renderCharacters(): комірка персонажа + ім'я/характеристики після вставки, список з 3 персонажів
 - js/data/characters.js — STATS, CHARACTERS (Лучник, Маг, Воїн; числа характеристик)
 - js/ui/*.js — екрани, один файл на екран
@@ -25,6 +26,7 @@
 | Кнопки нижнього меню | js/ui/main-screen.js (MENU) |
 | Персонажі, характеристики | js/data/characters.js |
 | Вигляд екрана | js/ui/<екран>.js, css/ui.css |
+| Вигляд арени бою | js/ui/arena.js, css/ui.css (блок «Арена») |
 | Кольори, шрифти | css/base.css |
 | Збереження, структура стану | js/state.js (+ міграція) |
 

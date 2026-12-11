@@ -1,7 +1,8 @@
-/* Базові стилі: reset, змінні, шрифти */
+/* Базові стилі: reset, змінні, шрифти. Стиль: мультяшне підземелля, товсті рамки, золоті акценти. */
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-:root { --bg: #12101c; --panel: #1c1930; --panel2: #272344; --text: #f1f0f7; --muted: #9a96b5;
-  --accent: #a78bfa; --line: rgba(255,255,255,.08); }
+:root {
+  --bg: #1b1a3a; --panel: #3d3b72; --panel2: #4b4989; --dark: #14132b; --text: #f4f2ff; --muted: #b3b0dd;
+  --accent: #ffc233; --accent2: #ff8a3d; --line: rgba(0,0,0,.35); --green: #3ecf6f;
+}
 html, body, #app { height: 100%; }
-body { background: radial-gradient(circle at 50% -10%, #2a2150, var(--bg) 60%); color: var(--text);
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+body { background: var(--dark); color: var(--text); font-family: 'Trebuchet MS', system-ui, sans-serif; }
