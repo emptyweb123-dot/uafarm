@@ -91,3 +91,14 @@
 .owners th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .owners td { padding: 8px; border-bottom: 1px solid var(--line); }
 .owners td:last-child, .owners th:last-child { text-align: right; }
+
+/* Картка акцій на головній */
+.stocks-card { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding: 12px;
+  border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 6px 18px rgba(0,0,0,.35);
+  background: linear-gradient(135deg, #1b3a4b, var(--panel)); }
+.stocks-img { flex: none; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; font-size: 34px;
+  background: linear-gradient(135deg, #4ade80, #22d3ee); box-shadow: 0 0 0 3px rgba(74,222,128,.25); }
+.stocks-info { flex: 1; min-width: 0; }
+.stocks-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.stocks-card .stat b { color: #4ade80; font-size: 14px; }
+.stocks-card .stat:nth-child(2) b { color: var(--accent); }

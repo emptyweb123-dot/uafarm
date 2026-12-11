@@ -104,6 +104,9 @@ export function stockHoldingsValue(state) {
 export const stockDailyPayout = (state) =>
   Math.floor(stockHoldingsValue(state) * STOCK_QUARTER_RATE / STOCK_QUARTER_DAYS + 1e-9);
 
+// Виплата за квартал: 15% від вартості всіх пакетів.
+export const stockQuarterPayout = (state) => Math.floor(stockHoldingsValue(state) * STOCK_QUARTER_RATE + 1e-9);
+
 export function buyStock(state, id, units, now) {
   const c = findStock(id);
   if (!c) return fail('Невідома компанія');

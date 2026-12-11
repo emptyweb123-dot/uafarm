@@ -99,6 +99,12 @@ test('акції: виплата за добу = 15%/90 від вартості 
   eco.tickState(s, 2 * DAY_MS);
   assert.equal(s.money, 2000);              // 600000*0.15/90 = 1000 за добу
 });
+test('акції: дохід за квартал = 15% від вартості, за добу = /90', () => {
+  const s = mk({ money: 600000 });
+  eco.buyStock(s, 'test', 600, 0);
+  assert.equal(eco.stockQuarterPayout(s), 90000);
+  assert.equal(eco.stockDailyPayout(s), 1000);
+});
 test('акції: продаж з податком 20%', () => {
   const s = mk({ money: 100000 });
   eco.buyStock(s, 'test', 100, 0);
