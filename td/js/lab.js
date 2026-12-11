@@ -52,7 +52,7 @@ $('sk2').onclick=()=>{const[tx,ty]=turretAt(CX,GY,CS),tg=S.en.filter(e=>Math.hyp
   S.aim=Math.atan2(tg[0].y-ty,tg[0].x-tx);S.fire=1;S.sh.push(...castVolley(tx,ty,tg,P.dmg))};
 // навичка 3 — кажани (5 с, 50% сили за укус, лікування 50% шкоди)
 $('sk3').onclick=()=>{const[tx,ty]=turretAt(CX,GY,CS);S.swarms.push(castBats(tx,ty));press('sk3')};
-// навичка 4 — око демона (промінь по колу, 150% сили)
+// навичка 4 — око демона (промінь по колу, 100% сили)
 const inRange=e=>Math.hypot(e.x-CX,e.y-CY)<=P.range+e.r;
 $('sk4').onclick=()=>{const n=S.en.filter(inRange).sort((a,b)=>Math.hypot(a.x-CX,a.y-CY)-Math.hypot(b.x-CX,b.y-CY))[0];S.beams.push(castBeam(n?Math.atan2(n.y-CY,n.x-CX):-Math.PI/2));press('sk4')};
 // навичка 5 — прокляття (6 с: повільніше вдвічі, +50% шкоди)
