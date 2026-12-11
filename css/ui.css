@@ -135,3 +135,17 @@
 .filter select { width: 100%; padding: 9px 8px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--bg); color: var(--text); font-size: 13px; }
 .filter-count { margin-top: 8px; font-size: 12px; color: var(--muted); text-align: right; }
+
+/* Моя нерухомість на головній */
+.re-card { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.re-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-weight: 700; }
+.re-head b { color: #4ade80; font-size: 14px; }
+.re-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.re-ico { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 20px; }
+.re-name { flex: 1; min-width: 0; }
+.re-name b, .re-nums b { display: block; font-size: 13px; }
+.re-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.re-name small, .re-nums small { display: block; color: var(--muted); font-size: 11px; }
+.re-nums { text-align: right; flex: none; }
+.re-nums b { color: var(--accent); }
+.re-nums small { color: #4ade80; }
