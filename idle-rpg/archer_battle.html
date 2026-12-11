@@ -19,7 +19,7 @@ canvas{display:block;border-radius:6px}
 <script>
 {
 const W=1080,H=1920,OY=120,BW=1080,BH=560,DY=-190,HOR=330,AX=150,AY=655+DY,OUT='#201a2c',FONT='"Trebuchet MS",system-ui,-apple-system,Roboto,sans-serif';
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const cv=document.getElementById('c');let ctx=cv.getContext('2d');
 let K=1,DPR=1;
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);K=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*K+'px';cv.style.height=H*K+'px';cv.width=Math.round(W*K*DPR);cv.height=Math.round(H*K*DPR);}
 addEventListener('resize',resize);resize();
@@ -209,11 +209,11 @@ function drawEnemy(e){const C=tint(e),x=e.x,y=e.y,still=e.frozen>0?0:1;
 
 const AS=1.25,BCX=34,BCY=-86;
 function quad(p0,c,p1,col,w){ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.quadraticCurveTo(c[0],c[1],p1[0],p1[1]);ctx.lineWidth=w;ctx.strokeStyle=col;ctx.lineCap='round';ctx.stroke()}
-function drawArcher(t){const hurt=S.hurt&&t-S.hurt<.14,C=(c,a=1)=>rgb(hurt?mix(c,[255,90,90],.55):c,a);
+function drawArcherRaw(t){const hurt=S.hurt&&t-S.hurt<.14,C=(c,a=1)=>rgb(hurt?mix(c,[255,90,90],.55):c,a);
  const br=Math.sin(t*2.6)*1.6,wind=Math.sin(t*3.1)*6+Math.sin(t*5.3)*3,rec=S.recoil||0;
- ctx.save();ctx.translate(AX,AY);ctx.scale(AS,AS);
- // shadow
- E(0,0,40,8,'rgba(40,70,30,.45)');
+ const pu=cl(S.draw)**1.4;ctx.save();ctx.translate(AX,AY);ctx.scale(AS,AS);
+ // замах: корпус откидывается назад, при выстреле — рывок вперёд и растяжение
+ ctx.translate(-pu*3.5+rec*5,0);ctx.rotate(-pu*.05+rec*.06);ctx.scale(1+rec*.05-pu*.01,1-rec*.03+pu*.012+br*.002);
  // cape (behind everything)
  ctx.beginPath();ctx.moveTo(-6,-100+br);ctx.bezierCurveTo(-30,-90,-44+wind*.4,-50,-56+wind,-14);ctx.quadraticCurveTo(-40,-10+wind*.3,-30,-18);ctx.quadraticCurveTo(-22,-12,-10,-26);ctx.closePath();
  let g=ctx.createLinearGradient(-50,-100,-10,-10);g.addColorStop(0,C([34,96,58]));g.addColorStop(1,C([22,70,44]));ctx.fillStyle=g;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=OUT;ctx.stroke();
@@ -275,9 +275,9 @@ function drawArcher(t){const hurt=S.hurt&&t-S.hurt<.14,C=(c,a=1)=>rgb(hurt?mix(c
  // feather
  ctx.save();ctx.translate(hx-18,hy-22);ctx.rotate(-.9+Math.sin(t*4)*.06);E(0,-14,5,15,C([230,70,60]),OUT,2);L([[0,2],[0,-28]],C([150,40,35]),1.5);ctx.restore();
  // bow (recurve)
- const up=[[10,-7],[3,-28],[-6,-42],[-2,-50]],dn=up.map(p=>[p[0],-p[1]]);
+ const up=[[10,-7],[3-pull*4,-28],[-6-pull*9,-42],[-2-pull*12,-50]],dn=up.map(p=>[p[0],-p[1]]);
  for(const lb of[up,dn]){const q=lb.map(R);ctx.beginPath();ctx.moveTo(q[0][0],q[0][1]);ctx.bezierCurveTo(q[1][0],q[1][1],q[2][0],q[2][1],q[3][0],q[3][1]);ctx.lineCap='round';ctx.lineWidth=10;ctx.strokeStyle=OUT;ctx.stroke();ctx.lineWidth=6;ctx.strokeStyle=C([138,82,40]);ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle=C([200,140,80]);ctx.stroke()}
- const tu=R([-3,-49]),td=R([-3,49]);E(tu[0],tu[1],3.5,3.5,C([235,195,80]),OUT,1.5);E(td[0],td[1],3.5,3.5,C([235,195,80]),OUT,1.5);
+ const tu=R([-3-pull*12,-49]),td=R([-3-pull*12,49]);E(tu[0],tu[1],3.5,3.5,C([235,195,80]),OUT,1.5);E(td[0],td[1],3.5,3.5,C([235,195,80]),OUT,1.5);
  L([tu,nock,td],'rgba(245,245,240,.95)',1.6);
  const gA=R([10,-8]),gB=R([10,8]);L([gA,gB],C([70,40,22]),11);for(let k=-6;k<=6;k+=4){const p0=R([5,k]),p1=R([15,k+2]);L([p0,p1],C([120,80,45]),1.4)}
  // nocked arrow
@@ -294,7 +294,26 @@ function drawArcher(t){const hurt=S.hurt&&t-S.hurt<.14,C=(c,a=1)=>rgb(hurt?mix(c
  E(fs[0],fs[1],10,8,C([140,90,48]),OUT,2.5);
  // drawing glove on top
  E(nock[0],nock[1],6.5,6.5,C([96,58,32]),OUT,2);
- ctx.restore();
+ ctx.restore()}
+/* 3D-подача: рисуем лучника в буфер, накладываем свет/тень/контровой свет, затем на поле */
+const AB=document.createElement('canvas');AB.width=440;AB.height=440;const AC=AB.getContext('2d'),RB=document.createElement('canvas');RB.width=440;RB.height=440;const RC=RB.getContext('2d');const OXc=200,OYc=350;
+function drawArcher(t){
+ const rec=S.recoil||0,main=ctx;
+ // мягкая тень на земле (с наклоном от солнца)
+ ctx.save();ctx.translate(AX,AY);const sg=ctx.createRadialGradient(8,2,2,8,2,62);sg.addColorStop(0,'rgba(15,40,15,.6)');sg.addColorStop(1,'rgba(15,40,15,0)');ctx.fillStyle=sg;ctx.beginPath();ctx.ellipse(8,2,62,15,0,0,TAU);ctx.fill();ctx.restore();
+ AC.setTransform(1,0,0,1,0,0);AC.clearRect(0,0,440,440);ctx=AC;ctx.save();ctx.translate(OXc-AX,OYc-AY);drawArcherRaw(t);ctx.restore();ctx=main;
+ const o=AC;o.save();o.setTransform(1,0,0,1,0,0);o.globalCompositeOperation='source-atop';
+ let g=o.createLinearGradient(OXc+110,OYc-250,OXc-80,OYc);g.addColorStop(0,'rgba(255,238,170,.34)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(12,18,60,.42)');o.fillStyle=g;o.fillRect(0,0,440,440);
+ g=o.createLinearGradient(OXc-70,0,OXc+40,0);g.addColorStop(0,'rgba(10,20,50,.3)');g.addColorStop(1,'rgba(10,20,50,0)');o.fillStyle=g;o.fillRect(0,0,440,440);
+ g=o.createLinearGradient(0,OYc-60,0,OYc);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(10,25,10,.35)');o.fillStyle=g;o.fillRect(0,OYc-60,440,70);
+ o.restore();
+ // контровой свет справа-сверху
+ RC.setTransform(1,0,0,1,0,0);RC.globalCompositeOperation='source-over';RC.clearRect(0,0,440,440);RC.drawImage(AB,0,0);RC.globalCompositeOperation='destination-out';RC.drawImage(AB,-5,4);RC.globalCompositeOperation='source-in';RC.fillStyle='rgba(255,244,200,.62)';RC.fillRect(0,0,440,440);RC.globalCompositeOperation='source-over';
+ AC.drawImage(RB,0,0);
+ ctx.drawImage(AB,AX-OXc,AY-OYc);
+ // вспышка и линии при отпускании тетивы
+ if(rec>.35){const bx=AX+62,by=AY-110,k=(rec-.35)/.65;ctx.save();ctx.globalCompositeOperation='lighter';const rg2=ctx.createRadialGradient(bx,by,2,bx,by,70*k+10);rg2.addColorStop(0,`rgba(255,240,170,${.55*k})`);rg2.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=rg2;ctx.beginPath();ctx.arc(bx,by,70*k+10,0,TAU);ctx.fill();ctx.restore();
+  ctx.save();ctx.globalAlpha=k*.8;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.lineCap='round';for(let i=-2;i<=2;i++){const a=S.aim+i*.16,r0=40+(1-k)*50,r1=r0+40*k;ctx.beginPath();ctx.moveTo(bx+Math.cos(a)*r0,by+Math.sin(a)*r0);ctx.lineTo(bx+Math.cos(a)*r1,by+Math.sin(a)*r1);ctx.stroke()}ctx.restore()}
  // hp bar
  RR(AX-48,AY-205,AX+48,AY-192,6,OUT);RR(AX-45,AY-202,AX-45+90*cl(S.hp/UP[3].val),AY-195,4,'#5adc5a')}
 
