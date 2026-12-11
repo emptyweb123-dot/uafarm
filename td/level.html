@@ -37,8 +37,8 @@ body{background:radial-gradient(circle at 50% 0,#3b4f8c,#1b1a3a 60%);overflow:au
   <a class="play start" id="go" href="game.html">Почати</a>
 </div>
 <script type="module">
-import {load,save,diffOpen,chOpen,lvOpen,chDone,totalDone,fixSel} from './js/save.js';
-import {mon,isBoss,num,SOUL_CHANCE,DIFFS,CH_NAMES,PER} from './js/monsters.js';
+import {val,load,save,diffOpen,chOpen,lvOpen,chDone,totalDone,fixSel} from './js/save.js';
+import {mon,isBoss,num,DIFFS,CH_NAMES,PER} from './js/monsters.js';
 const D=load(),$=id=>document.getElementById(id);
 let {d:df,c:ch,l:lv}=fixSel(D,D.sel.d,D.sel.c,D.sel.l);
 const chips=m=>[["❤️",m.hp],["👟",m.speed],["⚔️",m.dps+"/с"],["🪙",m.gold]].map(a=>`<span class="chip">${a[0]} <b>${a[1]}</b></span>`).join('');
@@ -49,7 +49,7 @@ function show(){$('done').textContent=totalDone(D);
   $('ct').textContent=`Глава ${ch+1} · ${CH_NAMES[ch]} (${chDone(D,df,ch)}/${PER})`;
   $('grid').innerHTML=Array.from({length:PER},(_,i)=>{const n=i+1,ok=lvOpen(D,df,ch,n);return `<button class="lvb ${n<=chDone(D,df,ch)?'done':''} ${isBoss(n)?'boss':''} ${n===lv?'sel':''}" data-l="${n}" ${ok?'':'disabled'}>${ok?n:'🔒'}</button>`}).join('');
   const N=num(ch,lv);$('mt').textContent=`Рівень ${lv} · монстрів: ${mon(N,false,df).count}`;
-  $('m').innerHTML=chips(mon(N,false,df))+`<span class="chip">👻 <b>${SOUL_CHANCE*100}%</b></span>`;
+  $('m').innerHTML=chips(mon(N,false,df))+`<span class="chip">👻 <b>${val(D,'soulch').toFixed(2)}%</b></span>`;
   $('bossw').style.display=isBoss(lv)?'':'none';$('b').innerHTML=chips(mon(N,true,df));
   $('go').href=`game.html?d=${df}&c=${ch}&l=${lv}`;
   document.querySelectorAll('.tab:not(:disabled)').forEach(b=>b.onclick=()=>{df=+b.dataset.d;ch=0;lv=Math.min(chDone(D,df,0)+1,PER);pick()});

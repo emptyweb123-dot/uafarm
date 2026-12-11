@@ -1,7 +1,7 @@
 // Оборона башти: дуже простий прототип (башта в центрі, вороги йдуть з усіх боків)
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,CX=W/2,CY=H/2;
 import {load,save,val as pv,fixSel,nextOf} from './save.js';
-import {mon,isBoss,num,SOUL_CHANCE,PER} from './monsters.js';
+import {mon,isBoss,num,PER} from './monsters.js';
 import {drawCastle} from './castle.js';
 const D=load();let dirty=false;setInterval(()=>{if(dirty){save(D);dirty=false}},1000);addEventListener('pagehide',()=>save(D));
 const $=id=>document.getElementById(id);
@@ -26,7 +26,7 @@ function step(dt){
   for(const e of S.en){if(e.hp<=0)continue;e.fl-=dt;const dx=CX-e.x,dy=CY-e.y,d=Math.hypot(dx,dy);
     if(d>34+e.r){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;e.ph+=dt*8}
     else{S.hp-=e.dps*dt/(1+pv(D,'def')*.1);e.ph+=dt*14}}
-  for(const e of S.en)if(e.hp<=0){if(Math.random()<SOUL_CHANCE){const n=val('souls');S.souls+=n;S.fx.push({k:'num',x:e.x,y:e.y-20,t:1.2,v:'👻+'+n})}
+  for(const e of S.en)if(e.hp<=0){if(Math.random()<val('soulch')/100){const m=val('souls')/100,n=Math.floor(m)+(Math.random()<m%1?1:0);S.souls+=n;S.fx.push({k:'num',x:e.x,y:e.y-20,t:1.2,v:'👻+'+n})}
    for(let i=0;i<(e.boss?8:2);i++)S.coins.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),v:Math.max(1,Math.round(e.g/(e.boss?8:2))),t:0})}
   S.en=S.en.filter(e=>e.hp>0);
   for(const c of S.coins){c.t+=dt;if(c.t>.35){const dx=CX-c.x,dy=CY-c.y,d=Math.hypot(dx,dy),m=420*dt;if(d<=m+10){c.dead=1;const gv=Math.max(1,Math.round(c.v*val('goldmul')/100));S.gold+=gv}else{c.x+=dx/d*m;c.y+=dy/d*m}}}

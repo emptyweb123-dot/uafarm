@@ -1,19 +1,21 @@
 // Постійні характеристики башти (зберігаються між боями) і валюти. Ключ: td_save
+// Башта: покращення за ЗОЛОТО, до 1000 рівня (цілі — до 10). Покращення «Покращення» — за ДУШІ, у відсотках, до 100 рівня.
 export const STATS=[
-  {id:'hp',name:"Здоров'я",icon:'❤️',base:30,step:5,cost:30,grow:1.3,fmt:v=>v},
-  {id:'dmg',name:'Сила',icon:'⚔️',base:10,step:2,cost:30,grow:1.3,fmt:v=>v},
-  {id:'rate',name:'Швидкість атаки',icon:'⚡',base:1,step:.1,cost:40,grow:1.3,fmt:v=>v.toFixed(1)+' уд/с'},
-  {id:'def',name:'Захист',icon:'🛡️',base:5,step:1,cost:40,grow:1.3,fmt:v=>v},
-  {id:'range',name:'Радіус атаки',icon:'🎯',base:150,step:10,cost:40,grow:1.3,fmt:v=>v}
+  {id:'hp',name:"Здоров'я",icon:'❤️',base:30,step:5,cost:30,max:1000,cur:'gold',fmt:v=>v},
+  {id:'dmg',name:'Сила',icon:'⚔️',base:10,step:2,cost:30,max:1000,cur:'gold',fmt:v=>v},
+  {id:'rate',name:'Швидкість атаки',icon:'⚡',base:1,step:.01,cost:40,max:1000,cur:'gold',fmt:v=>v.toFixed(2)+' уд/с'},
+  {id:'def',name:'Захист',icon:'🛡️',base:5,step:1,cost:40,max:1000,cur:'gold',fmt:v=>v},
+  {id:'range',name:'Радіус атаки',icon:'🎯',base:150,step:.5,cost:40,max:1000,cur:'gold',fmt:v=>v}
 ];
-export const TARGETS={id:'targets',name:'Кількість цілей',icon:'🎯',base:1,step:1,cost:200,grow:2.5,fmt:v=>v};
-export const GOLDUP={id:'goldmul',name:'Золото з монстрів',icon:'🪙',base:100,step:10,cost:60,grow:1.5,fmt:v=>v+'%'};
-export const SOULUP={id:'souls',name:'Душі з монстра',icon:'👻',base:1,step:1,cost:150,grow:2,fmt:v=>v};
-const ALL=[...STATS,TARGETS,GOLDUP,SOULUP],KEY='td_save';
+export const TARGETS={id:'targets',name:'Кількість цілей',icon:'🎯',base:1,step:1,cost:200,max:9,cur:'gold',fmt:v=>v,shift:1};
+export const GOLDUP={id:'goldmul',name:'Золото з монстрів',icon:'🪙',base:100,step:5,max:100,cur:'souls',fmt:v=>v+'%'};
+export const SOULUP={id:'souls',name:'Душі з монстра',icon:'👻',base:100,step:2,max:100,cur:'souls',fmt:v=>v+'%'};
+export const SOULCH={id:'soulch',name:'Шанс дропа душ',icon:'🍀',base:.5,step:.045,max:100,cur:'souls',fmt:v=>v.toFixed(2)+'%'};
+const ALL=[...STATS,TARGETS,GOLDUP,SOULUP,SOULCH],KEY='td_save';
 export function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
   d.gold=+d.gold||0;d.gems=+d.gems||0;d.souls=+d.souls||0;
   if(!d.prog){d.prog=[0,1,2,3].map(()=>Array(10).fill(0));if(d.done)d.prog[0][0]=Math.min(25,+d.done)}delete d.done;
-  if(!d.sel||typeof d.sel!=='object')d.sel={d:0,c:0,l:1};d.auto=d.auto!==false;d.lv=d.lv||{};for(const s of ALL)d.lv[s.id]=+d.lv[s.id]||0;return d}
+  if(!d.sel||typeof d.sel!=='object')d.sel={d:0,c:0,l:1};d.auto=d.auto!==false;d.lv=d.lv||{};for(const s of ALL)d.lv[s.id]=Math.min(s.max,Math.max(0,Math.floor(+d.lv[s.id])||0));return d}
 export function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
 // прогрес кампанії: prog[складність][глава] = пройдено рівнів (0..25)
 export const PER=25,NCH=10;
@@ -28,6 +30,12 @@ export function nextOf(d,df,c,l){if(l<PER)return {d:df,c,l:l+1};
   if(c<NCH-1)return lvOpen(d,df,c+1,1)?{d:df,c:c+1,l:1}:null;
   return df<3&&diffOpen(d,df+1)?{d:df+1,c:0,l:1}:null}
 const find=id=>ALL.find(s=>s.id===id);
-export const val=(d,id)=>{const s=find(id);return Math.round((s.base+s.step*d.lv[id])*100)/100};
-export const cost=(d,id)=>{const s=find(id);return Math.floor(s.cost*Math.pow(s.grow,d.lv[id]))};
-export function buy(d,id){const c=cost(d,id);if(d.gold<c)return false;d.gold-=c;d.lv[id]++;save(d);return true}
+export const val=(d,id)=>{const s=find(id);return Math.round((s.base+s.step*d.lv[id])*1000)/1000};
+export const maxed=(d,id)=>d.lv[id]>=find(id).max;
+export const level=(d,id)=>{const s=find(id);return d.lv[id]+(s.shift||0)};   // рівень для показу
+export const maxLevel=id=>{const s=find(id);return s.max+(s.shift||0)};
+export const cost=(d,id)=>{const s=find(id),l=d.lv[id];
+  if(s.cur==='souls')return 1+Math.floor(l*1.5);
+  if(id==='targets')return s.cost*Math.pow(2,l);
+  return Math.floor(s.cost*Math.pow(1+l/4,1.4))};
+export function buy(d,id){const s=find(id),c=cost(d,id);if(maxed(d,id)||d[s.cur]<c)return false;d[s.cur]-=c;d.lv[id]++;save(d);return true}
