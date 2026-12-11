@@ -12,15 +12,21 @@
   <div class="bar">
     <button class="ic" data-soon>⚙️</button><button class="ic" data-soon>✉️</button>
     <div class="sp"></div>
-    <div class="pill"><span class="gem g">💚</span>0</div><div class="pill"><span class="gem p">💎</span>0</div>
+    <div class="pill"><span>🪙</span><b id="gold">0</b></div><div class="pill"><span>💎</span><b id="gems">0</b></div>
   </div>
-  <div class="title"><h1>Поля</h1><div>Найкращий: <b id="best">1</b></div></div>
-  <div class="side"><button data-soon>📰<small>Новини</small></button><button data-soon>📖<small>Щоденник</small></button><button data-soon>📜<small>Завдання</small></button></div>
-  <div class="slots"><div class="slot">🏰</div><div class="slot lock">🔒</div></div>
-  <a class="play" href="game.html">грати</a>
+  <section class="page on" id="p-home">
+    <div class="title"><h1>Поля</h1><div>Найкращий: <b id="best">1</b></div></div>
+    <div class="side"><button data-soon>📰<small>Новини</small></button><button data-soon>📖<small>Щоденник</small></button><button data-soon>📜<small>Завдання</small></button></div>
+    <div class="slots"><div class="slot">🏰</div><div class="slot lock" id="boss">🔒</div></div>
+    <a class="play" href="game.html">грати</a>
+  </section>
+  <section class="page" id="p-tower"></section>
+  <section class="page" id="p-skills"></section>
+  <section class="page" id="p-up"></section>
+  <section class="page" id="p-shop"></section>
   <nav class="nav">
-    <button data-soon>🏪<small>Магазин</small></button><button data-soon>🔨<small>Кузня</small></button>
-    <button class="on">🗺️<small>Карта</small></button><button data-soon>🛡️<small>Башта</small></button><button data-soon>🧙<small>Маг</small></button>
+    <button data-p="tower">🏰<small>Башта</small></button><button data-p="skills">✨<small>Навички</small></button>
+    <button class="on" data-p="home">🗺️<small>Карта</small></button><button data-p="up">⬆️<small>Покращення</small></button><button data-p="shop">🏪<small>Магазин</small></button>
   </nav>
   <div id="toast">Скоро!</div>
 </div>

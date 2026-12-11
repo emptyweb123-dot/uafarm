@@ -1,12 +1,14 @@
 // Оборона башти: дуже простий прототип (башта в центрі, вороги йдуть з усіх боків)
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,CX=W/2,CY=H/2;
+import {load,save,val as pv} from './save.js';
+const D=load();let dirty=false;setInterval(()=>{if(dirty){save(D);dirty=false}},1000);addEventListener('pagehide',()=>save(D));
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const UP=[
-  {id:'dmg',name:'Шкода',base:14,step:7,cost:20,grow:1.35,lvl:0},
-  {id:'rate',name:'Швидкість',base:1.6,step:.25,cost:25,grow:1.4,lvl:0},
-  {id:'range',name:'Дальність',base:150,step:14,cost:30,grow:1.4,lvl:0},
-  {id:'hp',name:'Здоров\'я',base:120,step:40,cost:20,grow:1.35,lvl:0}
+  {id:'dmg',name:'Шкода',base:pv(D,'dmg'),step:3,cost:20,grow:1.35,lvl:0},
+  {id:'rate',name:'Швидкість',base:pv(D,'rate'),step:.15,cost:25,grow:1.4,lvl:0},
+  {id:'range',name:'Дальність',base:pv(D,'range'),step:12,cost:30,grow:1.4,lvl:0},
+  {id:'hp',name:'Здоров\'я',base:pv(D,'hp'),step:10,cost:20,grow:1.35,lvl:0}
 ];
 const val=id=>{const u=UP.find(x=>x.id===id);return u.base+u.step*u.lvl};
 const cost=u=>Math.floor(u.cost*Math.pow(u.grow,u.lvl));
@@ -14,22 +16,22 @@ const S={gold:0,hp:100,wave:1,left:0,spawnT:1,en:[],sh:[],fx:[],coins:[],cd:0,sp
 function startWave(){S.left=4+S.wave*2;S.spawnT=1}
 function spawn(){const a=Math.random()*Math.PI*2,boss=S.left===1&&S.wave%5===0,hp=(12+S.wave*6)*(boss?8:1);
   S.en.push({x:CX+Math.cos(a)*(W*.75),y:CY+Math.sin(a)*(H*.75),hp,max:hp,sp:(boss?30:rnd(28,42)+S.wave*1),r:boss?22:11,boss,ph:Math.random()*6,fl:0,g:boss?40:4+(S.wave>>1)})}
-function nearest(){let b=null,bd=1e9;const R=val('range');for(const e of S.en){const d=Math.hypot(e.x-CX,e.y-CY);if(d<=R+e.r&&d<bd){bd=d;b=e}}return b}
+function nearest(n){const R=val('range');return S.en.map(e=>[Math.hypot(e.x-CX,e.y-CY),e]).filter(([d,e])=>d<=R+e.r).sort((a,b)=>a[0]-b[0]).slice(0,n).map(a=>a[1])}
 function step(dt){
   S.t+=dt;if(S.over>0){S.over-=dt;if(S.over<=0)reset();return}
   if(S.left>0){S.spawnT-=dt;if(S.spawnT<=0){spawn();S.left--;S.spawnT=Math.max(.3,1.1-S.wave*.03)}}
   else if(!S.en.length){S.wave++;try{localStorage.setItem('td_best',Math.max(+localStorage.getItem('td_best')||1,S.wave-1))}catch(e){}S.hp=Math.min(val('hp'),S.hp+val('hp')*.25);startWave()}
-  S.cd-=dt;const tg=nearest();
-  if(tg&&S.cd<=0){S.cd=1/val('rate');S.sh.push({x:CX,y:CY-18,tg,v:520});S.fx.push({k:'muz',t:.12})}
+  S.cd-=dt;const tgs=nearest(pv(D,'targets'));
+  if(tgs.length&&S.cd<=0){S.cd=1/val('rate');for(const tg of tgs)S.sh.push({x:CX,y:CY-18,tg,v:520});S.fx.push({k:'muz',t:.12})}
   for(const b of S.sh){if(!b.tg||b.tg.hp<=0){b.dead=1;continue}const dx=b.tg.x-b.x,dy=b.tg.y-b.y,d=Math.hypot(dx,dy),m=b.v*dt;
     if(d<=m+b.tg.r){b.dead=1;b.tg.hp-=val('dmg');b.tg.fl=.1;S.fx.push({k:'num',x:b.tg.x,y:b.tg.y-10,t:.6,v:Math.round(val('dmg'))})}else{b.x+=dx/d*m;b.y+=dy/d*m}}
   S.sh=S.sh.filter(b=>!b.dead);
   for(const e of S.en){if(e.hp<=0)continue;e.fl-=dt;const dx=CX-e.x,dy=CY-e.y,d=Math.hypot(dx,dy);
     if(d>34+e.r){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;e.ph+=dt*8}
-    else{S.hp-=(e.boss?10:3)*dt;e.ph+=dt*14}}
+    else{S.hp-=(e.boss?4:1)*dt/(1+pv(D,'def')*.1);e.ph+=dt*14}}
   for(const e of S.en)if(e.hp<=0)for(let i=0;i<(e.boss?8:2);i++)S.coins.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),v:Math.max(1,Math.round(e.g/(e.boss?8:2))),t:0});
   S.en=S.en.filter(e=>e.hp>0);
-  for(const c of S.coins){c.t+=dt;if(c.t>.35){const dx=CX-c.x,dy=CY-c.y,d=Math.hypot(dx,dy),m=420*dt;if(d<=m+10){c.dead=1;S.gold+=c.v}else{c.x+=dx/d*m;c.y+=dy/d*m}}}
+  for(const c of S.coins){c.t+=dt;if(c.t>.35){const dx=CX-c.x,dy=CY-c.y,d=Math.hypot(dx,dy),m=420*dt;if(d<=m+10){c.dead=1;S.gold+=c.v;D.gold+=c.v;dirty=true}else{c.x+=dx/d*m;c.y+=dy/d*m}}}
   S.coins=S.coins.filter(c=>!c.dead);
   for(const f of S.fx)f.t-=dt;S.fx=S.fx.filter(f=>f.t>0);
   if(S.hp<=0){S.over=2}

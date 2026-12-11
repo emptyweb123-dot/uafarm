@@ -18,7 +18,32 @@ for(let i=0;i<14;i++)pine(r()<.5?r()*130:420+r()*130,640+r()*260,.7+r()*.9,'#2b5
 for(let i=0;i<160;i++){const x=r()*W,y=620+r()*340;g.strokeStyle='rgba(30,50,15,.5)';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x-4,y-12);g.stroke()}
 g.fillStyle=lg(700,H,[[0,'rgba(10,8,12,0)'],[1,'rgba(10,8,12,.8)']]);g.fillRect(0,700,W,H-700);
 g.fillStyle=lg(0,160,[[0,'rgba(10,10,30,.55)'],[1,'rgba(10,10,30,0)']]);g.fillRect(0,0,W,160);
+import {STATS,TARGETS,load,val,cost,buy} from './save.js';
+const D=load(),$=id=>document.getElementById(id);
 let best=1;try{best=+localStorage.getItem('td_best')||1}catch(e){}
-document.getElementById('best').textContent=best;
-const toast=document.getElementById('toast');let tm;
-document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>{toast.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>toast.classList.remove('show'),1000)});
+$('best').textContent=best;
+const toast=$('toast');let tm;
+const say=t=>{toast.textContent=t;toast.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>toast.classList.remove('show'),1000)};
+document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>say('Скоро!'));
+$('boss').onclick=()=>say('Боси — скоро!');
+// мальована башта для картки
+function towerImg(c){const x=c.getContext('2d'),w=c.width,h=c.height;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(w/2+6,h*.86,w*.3,h*.07,0,0,7);x.fill();
+  x.strokeStyle='#201a2c';x.lineWidth=5;const gr=x.createLinearGradient(w*.25,0,w*.75,0);gr.addColorStop(0,'#8c8ca6');gr.addColorStop(1,'#4b4b5e');x.fillStyle=gr;
+  x.beginPath();x.roundRect(w*.25,h*.32,w*.5,h*.54,8);x.fill();x.stroke();
+  x.fillStyle='#6d6d86';for(let i=0;i<3;i++){x.beginPath();x.roundRect(w*.22+i*w*.2,h*.2,w*.16,h*.16,4);x.fill();x.stroke()}
+  x.fillStyle='#201a2c';x.beginPath();x.roundRect(w*.44,h*.5,w*.12,h*.18,w*.06);x.fill();
+  x.fillStyle='#ffc233';x.beginPath();x.arc(w/2,h*.16,w*.07,0,7);x.fill();x.stroke();
+  x.fillStyle='#c94a3a';x.beginPath();x.moveTo(w/2,h*.02);x.lineTo(w*.64,h*.11);x.lineTo(w/2,h*.15);x.fill();x.stroke()}
+function bar(){$('gold').textContent=D.gold;$('gems').textContent=D.gems}
+function upBtn(st,k){const c=cost(D,st.id),can=D.gold>=c;return `<button class="upb" data-up="${st.id}" ${can?'':'disabled'}><span>${st.icon} ${st.name}<small>${st.fmt(val(D,st.id))} → ${st.fmt(val(D,st.id)+st.step)}</small></span><em>🪙 ${c}</em></button>`}
+function pages(){bar();
+  const st=[...STATS.map(s=>[s.name,s.fmt(val(D,s.id))]),[TARGETS.name,val(D,'targets')]];
+  $('p-tower').innerHTML=`<div class="panel"><div class="tcard"><canvas id="tc" width="170" height="220"></canvas><div class="stats">${st.map(a=>`<div><span>${a[0]}</span><b>${a[1]}</b></div>`).join('')}</div></div></div><div class="panel"><h2>Покращення</h2>${STATS.map(upBtn).join('')}</div>`;
+  towerImg($('tc'));
+  $('p-up').innerHTML=`<div class="panel"><h2>Покращення</h2>${upBtn(TARGETS)}</div>`;
+  $('p-skills').innerHTML=`<div class="panel"><h2>Навички</h2><div class="srow">${'<div class="sslot">＋</div>'.repeat(5)}</div></div><div class="panel"><h2>Доступні навички</h2><div class="empty">Поки немає навичок</div></div>`;
+  $('p-shop').innerHTML=`<div class="panel"><div class="empty">Магазин — скоро</div></div>`;
+  document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{if(buy(D,b.dataset.up))pages()})}
+const show=n=>{document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+n));document.querySelectorAll('.nav [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===n))};
+document.querySelectorAll('.nav [data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
+pages();
