@@ -8,7 +8,8 @@
   Відкриття: рівень за рівнем; глава — після 25 рівнів попередньої; наступна складність — після проходження ВСІХ 10 глав попередньої. Прогрес: save.js prog[diff][ch] (міграція зі старого done)
 - js/monsters.js — mon(n,boss,diff) (n=1..250), DIFFS, CH_NAMES, isBoss, num; SOUL_CHANCE (0.5%)
 - save.js: ще GOLDUP (золото з монстрів, +10%/рівень), SOULUP (душі з монстра), валюта souls; захист стартує з 5
-- js/castle.js — drawCastle(ctx,x,groundY,scale,t): замок у 3D-стилі (статичний буфер + прапори/смолоскипи); використовують гра, сторінка Башта, level.html
+- js/castle.js — drawCastle(ctx,x,groundY,scale,t,aim,fire): готичний замок вампіра (буфер) + демонічна турель (роги, палаюче око дивиться на ціль), вогні вікон, кажани; turretAt() — точка вильоту снарядів
+- js/field.js — buildField (похмуре поле: мертві дерева, надгробки), drawFog, drawMon (рогаті демони з крилами), drawBolt (вогняний снаряд зі шлейфом)
 - css/menu.css — фентезі-тема (золоті рамки, пергамент/камінь/дерево), спільна для index.html і level.html; game.html — css/td.css
 - game.html — сама гра (шапка: хвиля/золото/x2, canvas, HP башти, 4 апгрейди)
 - css/td.css — стилі
